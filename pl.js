@@ -1,0 +1,125 @@
+// let menuIcon = document.querySelector('#menu-icon');
+// let navbar = document.querySelector('.navbar');
+
+// menuIcon.onclick = () => {
+//     menuIcon.classList.toggle('bx-x')
+//     navbar.classList.toggle('active');
+// }
+// Menu toggle
+let iconMenu = document.querySelector('#menu-icon');
+let linkNav = document.querySelector('.link-nav-hp');
+let isClik = false;
+
+iconMenu.addEventListener('click', function () {
+    if (isClik) {
+        linkNav.style.left = '0%';
+        isClik = false;
+    } else {
+        linkNav.style.left = '-80%';
+        isClik = true;
+    }
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+    // ✨ Typing effect
+    const typingElement = document.querySelector('.typing');
+    const text = "Web Developer";
+    let index = 0;
+
+    function typeText() {
+        if (index < text.length) {
+            typingElement.innerHTML += text[index++];
+            setTimeout(typeText, 100);
+        } else {
+            setTimeout(deleteText, 1000);
+        }
+    }
+
+    function deleteText() {
+        if (index > 0) {
+            typingElement.innerHTML = typingElement.innerHTML.slice(0, -1);
+            index--;
+            setTimeout(deleteText, 100);
+        } else {
+            setTimeout(typeText, 1000);
+        }
+    }
+
+    typeText();
+
+    // ✨ Reveal on load
+    document.querySelector('.home')?.classList.add('show');
+
+    // ✨ Scroll reveal logic
+    const revealOnScroll = (selector) => {
+        const element = document.querySelector(selector);
+        if (!element) return;
+
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    element.classList.add('show');
+                    observer.unobserve(element);
+                }
+            });
+        }, { threshold: 0.3 });
+
+        observer.observe(element);
+
+        // Fallback untuk layar kecil (mobile) biar gak nunggu scroll
+        if (window.innerWidth <= 768) {
+            element.classList.add('show');
+        }
+    };
+
+    // ✨ Apply scroll reveal to all sections
+    revealOnScroll('.about');
+    revealOnScroll('.skills');
+    revealOnScroll('.services');
+    revealOnScroll('.projects');
+    revealOnScroll('.contact');
+    revealOnScroll('.footer');
+});
+function openModal(githubUrl = null, youtubeUrl = null) {
+    const modal = document.getElementById('projectModal');
+    const githubLink = document.getElementById('githubLink');
+    const youtubeLink = document.getElementById('youtubeLink');
+  
+    // Atur visibility & href untuk GitHub
+    if (githubUrl) {
+      githubLink.href = githubUrl;
+      githubLink.style.display = 'inline-block';
+    } else {
+      githubLink.style.display = 'none';
+    }
+  
+    // Atur visibility & href untuk YouTube
+    if (youtubeUrl) {
+      youtubeLink.href = youtubeUrl;
+      youtubeLink.style.display = 'inline-block';
+    } else {
+      youtubeLink.style.display = 'none';
+    }
+  
+    // Tampilkan modal
+    modal.classList.add('active');
+  }
+  
+  // ✅ Fungsi close modal
+  document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('projectModal');
+    const closeModalBtn = document.querySelector('.close-btn');
+  
+    // Klik tombol X
+    closeModalBtn?.addEventListener('click', () => {
+      modal.classList.remove('active');
+    });
+  
+    // Klik di luar modal-content
+    window.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.remove('active');
+      }
+    });
+  });
+  
