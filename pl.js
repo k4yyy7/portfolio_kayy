@@ -49,12 +49,46 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // ✨ Reveal on load
     document.querySelector('.home')?.classList.add('show');
+    // document.querySelector('.resume')?.classList.add('show');
 
     // ✨ Scroll reveal logic
     const revealOnScroll = (selector) => {
         const element = document.querySelector(selector);
         if (!element) return;
 
+        // Special handling for .projects: reveal each .project-card with staggered delay using JS only
+        if (selector === '.projects') {
+            const cards = element.querySelectorAll('.project-card');
+            // Make sure all cards start hidden (no .show)
+            cards.forEach(card => card.classList.remove('show'));
+
+            const revealCards = () => {
+                element.classList.add('show');
+                cards.forEach((card, i) => {
+                    setTimeout(() => {
+                        card.classList.add('show');
+                    }, i * 150);
+                });
+            };
+
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        revealCards();
+                        observer.unobserve(element);
+                    }
+                });
+            }, { threshold: 0.3 });
+            observer.observe(element);
+
+            // Fallback for mobile: still use staggered effect
+            if (window.innerWidth <= 768) {
+                setTimeout(revealCards, 300);
+            }
+            return;
+        }
+
+        // Default: reveal section as a whole
         const observer = new IntersectionObserver(entries => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
@@ -63,18 +97,16 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             });
         }, { threshold: 0.3 });
-
         observer.observe(element);
-
-        // Fallback untuk layar kecil (mobile) biar gak nunggu scroll
         if (window.innerWidth <= 768) {
             element.classList.add('show');
         }
     };
 
-    // ✨ Apply scroll reveal to all sections
+    // ✨ Apply scroll reveal to all sections (except .home and .resume already show)
     revealOnScroll('.about');
     revealOnScroll('.skills');
+    revealOnScroll('.resume');
     revealOnScroll('.services');
     revealOnScroll('.projects');
     revealOnScroll('.contact');

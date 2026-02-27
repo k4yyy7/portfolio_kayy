@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Projects - Naura Khairun Nisa</title>
+  <link rel="stylesheet" href="pl.css" />
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+  <style>
+    .projects-box {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      justify-content: center;
+    }
+    @media (max-width: 900px) {
+      .projects-box {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 600px) {
+      .projects-box {
+        grid-template-columns: 1fr;
+      }
+    }
+    .back-btn-container {
+      margin: 2rem 0 0 2rem;
+    }
+  </style>
+</head>
+<body>
+    <div class="back-btn-container">
+        <button class="back-btn" onclick="window.history.back()">
+            <i class="bx bx-arrow-back"></i> Back
+        </button>
+    </div>
+  <section class="projects show" id="projects">
+    <h2 class="heading">All Projects</h2>
+    <div class="projects-box">
+      <div class="project-card">
+        <img src="Screenshot 2024-12-19 103715.png" alt="Project Image" />
+        <h3>Drive Your Dream</h3>
+        <p>Built and implemented 10 additional features beyond CRUD functions to enhance user experience.</p>
+        <div class="btn" onclick="openModal('https://github.com/k4yyy7/web-DYD.git', 'https://youtu.be/fuDL4ZOcFzQ')">Review Project</div>
+      </div>
+      <div class="project-card">
+        <img src="Screenshot 2025-03-24 032526.png" alt="Project Image" />
+        <h3>Website Bootcamp</h3>
+        <p>Complaint website to receive complaints from the public and provide feedback</p>
+        <div class="btn" onclick="openModal('https://github.com/k4yyy7/web-complaint')">Review Project</div>
+      </div>
+      <div class="project-card">
+        <img src="portweb_tailwind.jpg" alt="Project Image" />
+        <h3>Website tailwind</h3>
+        <p>Responsive and minimal landing page built with Tailwind CSS.</p>
+        <div class="btn" onclick="openModal('https://github.com/k4yyy7/portweb_tailwind.git')">Review Project</div>
+      </div>
+      <div class="project-card">
+        <img src="food_store.png" alt="Project Image" />
+        <h3>Food Store</h3>
+        <p>Food ordering app with simple UI and fast search feature.</p>
+        <div class="btn" onclick="openModal(null, 'https://youtu.be/1lMKLd8uuho')">Review Project</div>
+      </div>
+      <div class="project-card">
+        <img src="kasir_laravel.png" alt="Project Image" />
+        <h3>Laravel Cashier</h3>
+        <p>Simple Laravel-based POS app with product and transaction management.</p>
+        <div class="btn" onclick="openModal(null, 'https://youtu.be/rzTZHgPnSvU')">Review Project</div>
+      </div>
+      <div class="project-card">
+        <img src="bank.png" alt="Project Image" />
+        <h3>Bank Sha</h3>
+        <p>Digital banking app with transfer, balance check, and transaction history features.</p>
+        <div class="btn" onclick="openModal(null, 'https://youtu.be/cKIrFStQUqo')">Review Project</div>
+      </div>
+      <div class="project-card">
+        <img src="medhub_app.png" alt="Project Image" />
+        <h3>Medhub App</h3>
+        <p>MedHub is a mobile app built with Dart and Flutter, enabling users to book doctor appointments easily across various specialties.</p>
+        <div class="btn" onclick="openModal('https://github.com/k4yyy7/website-Medhub.git')">Review Project</div>
+      </div>
+      <div class="project-card">
+        <img src="tiketing.png" alt="Project Image" />
+        <h3>Tiketing App</h3>
+        <p>Online ticket booking app for events and transportation.</p>
+        <div class="btn" onclick="openModal(null, 'https://youtu.be/K7aTKvTpXiE')">Review Project</div>
+      </div>
+      <div class="project-card">
+        <img src="doctor.png" alt="Project Image" />
+        <h3>Doctor App</h3>
+        <p>Doctor App simplifies online doctor consultations and appointments.</p>
+        <div class="btn" onclick="openModal(null, 'https://youtu.be/cHzEQgSzgbM')">Review Project</div>
+      </div>
+      <div class="project-card">
+        <img src="dojo.png" alt="Karate Promotion Website" />
+        <h3>Karate Promotion Website</h3>
+        <p>A promotional website for a karate dojo, featuring profiles, training schedules, photo galleries, and online member registration.</p>
+          <div class="btn" onclick="openModal('https://github.com/k4yyy7/dojo-gracik.git', null)">Review Project</div>
+      </div>
+      <div class="project-card">
+        <img src="birthday.png" alt="Birthday Costume Website" />
+        <h3>Birthday Costume Website</h3>
+        <p>Catalog and booking website for birthday costumes, complete with gallery, online booking, and customer testimonials.</p>
+          <div class="btn" onclick="openModal('https://github.com/k4yyy7/webjira.git', null)">Review Project</div>
+      </div>
+      <div class="project-card">
+        <img src="Screenshot 2026-02-26 111554.png" alt="Daily Safety Report Website" />
+        <h3>Daily Safety Report Website</h3>
+        <p>Web application for daily safety reports of fleet operations, vehicle activity monitoring, and Excel export for reporting.</p>
+          <div class="btn" onclick="openModal('https://github.com/k4yyy7/PPIC_DELIVERY.git', null)">Review Project</div>
+      </div>
+    </div>
+  </section>
+  <div class="popup-modal" id="projectModal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="document.getElementById('projectModal').classList.remove('active')">&times;</span>
+      <h3>View Project</h3>
+      <div class="modal-links">
+        <a id="githubLink" href="#" target="_blank" class="btn">GitHub</a>
+        <a id="youtubeLink" href="#" target="_blank" class="btn">YouTube</a>
+      </div>
+    </div>
+  </div>
+  <script src="pl.js"></script>
+</body>
+</html>
+  <style>
+    .back-btn-container {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+      z-index: 100;
+    }
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: linear-gradient(270deg, #46bdfd, #291ce3);
+      color: #fff;
+      border: none;
+      border-radius: 2rem;
+      padding: 0.8rem 2rem;
+      font-size: 1.6rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 0 10px #5c67f7;
+      transition: background 0.3s, transform 0.2s;
+      text-decoration: none;
+      outline: none;
+    }
+    .back-btn i {
+      font-size: 2rem;
+    }
+    .back-btn:hover {
+      background: #5c67f7;
+      color: #fff;
+      transform: scale(1.05);
+    }
+    @media (max-width: 768px) {
+      .back-btn-container {
+        top: 15px;
+        left: 15px;
+      }
+      .back-btn {
+        font-size: 1.2rem;
+        padding: 0.6rem 1.2rem;
+      }
+      .back-btn i {
+        font-size: 1.4rem;
+      }
+    }
+    .projects-box {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      justify-content: center;
+    }
+    @media (max-width: 900px) {
+      .projects-box {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 600px) {
+      .projects-box {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>

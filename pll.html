@@ -4,18 +4,76 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Experience</title>
+    <title>Blog</title>
     <link rel="stylesheet" href="pl.css">
-    <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+    <style>
+        .project-card i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        @media (max-width: 768px) {
+            .project-card i {
+                font-size: 3rem;
+            }
+        }
+        .back-btn-container {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            z-index: 100;
+        }
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(270deg, #46bdfd, #291ce3);
+            color: #fff;
+            border: none;
+            border-radius: 2rem;
+            padding: 0.8rem 2rem;
+            font-size: 1.6rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 0 10px #5c67f7;
+            transition: background 0.3s, transform 0.2s;
+        }
+        .back-btn i {
+            font-size: 2rem;
+        }
+        .back-btn:hover {
+            background: #5c67f7;
+            color: #fff;
+            transform: scale(1.05);
+        }
+        @media (max-width: 768px) {
+            .back-btn-container {
+                top: 15px;
+                left: 15px;
+            }
+            .back-btn {
+                font-size: 1.2rem;
+                padding: 0.6rem 1.2rem;
+            }
+            .back-btn i {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
 </head>
 
 <body
     style="background-color: #101010; color: white; font-family: Arial, sans-serif; text-align: center; padding-bottom: 50px;">
+    <div class="back-btn-container">
+        <button class="back-btn" onclick="window.history.back()">
+            <i class="bx bx-arrow-back"></i> Back
+        </button>
+    </div>
     <section class="projects" id="projects">
-        <h2 class="heading">Experience</h2>
-        <div class="projects-box"> <!-- 🔥 Tambahkan ini -->
+        <h2 class="heading">Blog</h2>
+        <div class="projects-box">
             <div class="project-card">
-                <box-icon name='user-check' type='solid' color='#ffffff' size="lg"></box-icon>
+                <i class="bx bxs-user-check"></i>
                 <h3>Edurace</h3>
                 <p>
                     This challenge required us to strategize in meeting basic needs like food, transportation, and
@@ -23,7 +81,7 @@
                 <div class="btn"><a href="https://medium.com/@naurak688/edurace-aaeb8049c016">Detail</a></div>
             </div>
             <div class="project-card">
-                <box-icon name='bar-chart-alt-2' type='solid' color='#ffffff' size="lg"></box-icon>
+                <i class="bx bxs-bar-chart-alt-2"></i>
                 <h3>Paper Clip</h3>
                 <p>This challenge taught me the importance of communication and strategy in creating value from
                     something simple.</p>
@@ -31,14 +89,14 @@
                 </div>
             </div>
             <div class="project-card">
-                <box-icon name='hand' type='solid' color='#ffffff' size="lg"></box-icon>
+                <i class="bx bxs-hand"></i>
                 <h3>Mission Imposible</h3>
                 <p>This challenge provided valuable experience in negotiation, market understanding, and building
                     customer trust.</p>
                 <div class="btn"><a href="https://medium.com/@naurak688/mission-imposible-83030e130b9d">Detail</a></div>
             </div>
             <div class="project-card">
-                <box-icon name='desktop' type='solid' color='#ffffff' size="lg"></box-icon>
+                            <i class="bx bx-desktop"></i>
                 <h3>Training Class</h3>
                 <p>Initiated and organized Trainer Classes as a platform for sharing knowledge and experience in
                     technology and programming among students.</p>
@@ -46,14 +104,14 @@
                         href="https://medium.com/@naurak688/laporan-hasil-training-class-78a8ca3ee696">Detail</a></div>
             </div>
             <div class="project-card">
-                <box-icon name='chalkboard' type='solid' color='#ffffff' size="lg"></box-icon>
+                <i class="bx bxs-chalkboard"></i>
                 <h3>idn teaching</h3>
                 <p>Engaged in community service activities by teaching in various places to share knowledge in
                     technology and programming.</p>
                 <div class="btn"><a href="https://medium.com/@naurak688/idn-mengajar-ed989169009d">Detail</a></div>
             </div>
             <div class="project-card">
-                <box-icon name='user' type='solid' color='#ffffff' size="lg"></box-icon>
+                <i class="bx bxs-user"></i>
                 <h3>Member of Student Executive Board </h3>
                 <p>Involved in organizing various campus events, including seminars, workshops, and student activities.
                 </p>
@@ -61,12 +119,13 @@
                         href="https://medium.com/@naurak688/anggota-badan-eksekutif-mahasiswa-bem-2516f353373f">Detail</a>
                 </div>
             </div>
-        </div> <!-- 🔥 Tutup ini -->
+        </div>
     </section>
-</body>
-
-</html>
-
-</body>
-
-</html>
+    <script>
+    // Reveal blog cards on load (same as index.html)
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelector('.projects')?.classList.add('show');
+    });
+    </script>
+    </body>
+    </html>
