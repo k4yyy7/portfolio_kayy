@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naura Khairun Nisa — Digital Portfolio</title>
+
+    <!-- Google Fonts: Inter + Fira Code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS (Play CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- GSAP (Animation Engine) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* ===================== RESET & BASE ===================== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            width: 100%; height: 100%;
+            overflow: hidden;
+            background: #06060b;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        :root {
+            --mx: 50vw;
+            --my: 50vh;
+            --card-mx: 50%;
+            --card-my: 50%;
+            --accent: #00ffc8;
+        }
+
+        /* ===================== INFINITE GRID BACKGROUND ===================== */
+        .grid-bg {
+            position: fixed; inset: 0; z-index: 0; overflow: hidden;
+        }
+
+        /* Ultra-faint static grid (always visible for depth) */
+        .grid-static {
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+            background-size: 80px 80px;
+        }
+
+        /* Animated grid with mouse spotlight mask */
+        .grid-animated {
+            position: absolute;
+            top: -100%; left: -100%;
+            width: 300%; height: 300%;
+            background-image:
+                linear-gradient(rgba(0,255,200,0.055) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,255,200,0.055) 1px, transparent 1px);
+            background-size: 80px 80px;
+            animation: gridScroll 30s linear infinite;
+            -webkit-mask-image: radial-gradient(550px at var(--mx) var(--my), black 0%, transparent 100%);
+            mask-image: radial-gradient(550px at var(--mx) var(--my), black 0%, transparent 100%);
+        }
+
+        @keyframes gridScroll {
+            from { transform: translate(0, 0); }
+            to   { transform: translate(80px, 80px); }
+        }
+
+        /* Vignette for depth */
+        .vignette {
+            position: fixed; inset: 0; z-index: 1; pointer-events: none;
+            background: radial-gradient(ellipse at center, transparent 25%, rgba(6,6,11,0.75) 100%);
+        }
+
+        /* ===================== FLOATING PARTICLES ===================== */
+        .particle {
+            position: fixed;
+            border-radius: 50%;
+            background: var(--accent);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes particleFloat {
+            0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+            8%   { opacity: 0.5; }
+            85%  { opacity: 0.15; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        /* ===================== GLASSMORPHISM GLOW CARD ===================== */
+        .glow-card {
+            background: rgba(255,255,255,0.025);
+            backdrop-filter: blur(44px);
+            -webkit-backdrop-filter: blur(44px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Mouse-following spotlight glow inside card */
+        .glow-card::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(
+                550px circle at var(--card-mx) var(--card-my),
+                rgba(0,255,200,0.055), transparent 40%
+            );
+            pointer-events: none; z-index: 0;
+        }
+
+        /* Shiny top-edge highlight */
+        .glow-card::after {
+            content: '';
+            position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            pointer-events: none; z-index: 2;
+        }
+
+        .glow-card > * { position: relative; z-index: 1; }
+
+        /* ===================== SHIMMER (UWOWWW) EFFECT ===================== */
+        .shimmer { position: relative; overflow: hidden; }
+
+        .shimmer-effect::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(
+                110deg,
+                transparent 38%,
+                rgba(255,255,255,0.025) 43%,
+                rgba(255,255,255,0.06) 50%,
+                rgba(255,255,255,0.025) 57%,
+                transparent 62%
+            );
+            transform: translateX(-160%);
+            animation: shimmerPass 7s ease-in-out infinite;
+            pointer-events: none; z-index: 10;
+            border-radius: inherit;
+        }
+
+        @keyframes shimmerPass {
+            0%, 65%, 100% { transform: translateX(-160%); }
+            82% { transform: translateX(160%); }
+        }
+
+        /* Stagger shimmer across dock items */
+        .dock-item:nth-child(1).shimmer-effect::after { animation-delay: 0s; }
+        .dock-item:nth-child(2).shimmer-effect::after { animation-delay: 1.2s; }
+        .dock-item:nth-child(3).shimmer-effect::after { animation-delay: 2.4s; }
+        .dock-item:nth-child(4).shimmer-effect::after { animation-delay: 3.6s; }
+        .dock-item:nth-child(5).shimmer-effect::after { animation-delay: 4.8s; }
+        .dock-item:nth-child(6).shimmer-effect::after { animation-delay: 6s; }
+
+        /* ===================== HORIZONTAL SLIDER ===================== */
+        .slider-track {
+            display: flex;
+            height: 100vh;
+            width: 600vw;
+            will-change: transform;
+        }
+
+        .slide-panel {
+            width: 100vw; height: 100vh;
+            flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            padding: 2rem;
+        }
+
+        /* ===================== TYPEWRITER CURSOR ===================== */
+        .typewriter-cursor {
+            display: inline-block;
+            width: 3px; height: 0.85em;
+            background: var(--accent);
+            margin-left: 3px;
+            vertical-align: text-bottom;
+            animation: blink 1s step-end infinite;
+            border-radius: 1px;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* ===================== MACOS DOCK ===================== */
+        .dock {
+            position: fixed;
+            bottom: 1.25rem; left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            display: flex; align-items: flex-end; gap: 5px;
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 1.25rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+
+        .dock-item {
+            position: relative;
+            width: 50px; height: 50px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 13px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            cursor: pointer;
+            transition: background 0.25s, border-color 0.25s;
+            overflow: hidden;
+            will-change: transform;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .dock-item:hover {
+            background: rgba(255,255,255,0.09);
+            border-color: rgba(255,255,255,0.15);
+        }
+
+        .dock-item.active {
+            background: rgba(0,255,200,0.08);
+            border-color: rgba(0,255,200,0.25);
+        }
+
+        .dock-item.active .dock-icon { color: var(--accent); }
+
+        .dock-icon {
+            width: 21px; height: 21px;
+            color: rgba(255,255,255,0.55);
+            transition: color 0.2s;
+            pointer-events: none;
+        }
+
+        .dock-label {
+            position: absolute;
+            top: -34px; left: 50%;
+            transform: translateX(-50%) scale(0.85);
+            padding: 4px 10px;
+            background: rgba(10,10,18,0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 7px;
+            font-size: 11px; font-weight: 500;
+            white-space: nowrap;
+            opacity: 0;
+            transition: all 0.2s cubic-bezier(0.2,0,0,1);
+            pointer-events: none;
+        }
+
+        .dock-item:hover .dock-label {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+
+        .dock-dot {
+            position: absolute;
+            bottom: -7px; left: 50%;
+            transform: translateX(-50%);
+            width: 4px; height: 4px;
+            border-radius: 50%;
+            background: var(--accent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .dock-item.active .dock-dot { opacity: 1; }
+
+        /* ===================== PROJECT CARDS ===================== */
+        .project-card {
+            background: rgba(255,255,255,0.025);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            transition: all 0.35s cubic-bezier(0.2,0,0,1);
+        }
+
+        .project-card:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: rgba(0,255,200,0.18);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+        }
+
+        /* ===================== SKILL TAGS ===================== */
+        .skill-tag {
+            padding: 5px 13px;
+            background: rgba(0,255,200,0.07);
+            border: 1px solid rgba(0,255,200,0.13);
+            border-radius: 999px;
+            font-size: 12px; font-weight: 500;
+            color: rgba(0,255,200,0.85);
+            white-space: nowrap;
+        }
+
+        /* ===================== MUSIC BARS ===================== */
+        .music-bar {
+            display: inline-block;
+            width: 3px;
+            background: var(--accent);
+            border-radius: 2px;
+            animation: musicBounce 0.7s ease-in-out infinite alternate;
+        }
+
+        @keyframes musicBounce {
+            0% { height: 4px; }
+            100% { height: 18px; }
+        }
+
+        /* ===================== LINK HOVER ROW ===================== */
+        .contact-row {
+            display: flex; align-items: center; gap: 1rem;
+            padding: 0.85rem 1rem;
+            border-radius: 0.85rem;
+            background: rgba(255,255,255,0.015);
+            border: 1px solid rgba(255,255,255,0.04);
+            transition: all 0.3s;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .contact-row:hover {
+            background: rgba(255,255,255,0.04);
+            border-color: rgba(255,255,255,0.08);
+        }
+
+        /* ===================== HIDE SCROLLBARS ===================== */
+        ::-webkit-scrollbar { width: 0; height: 0; }
+
+        /* ===================== MOBILE RESPONSIVE ===================== */
+        @media (max-width: 768px) {
+            .dock-item { width: 42px; height: 42px; border-radius: 11px; }
+            .dock-icon { width: 18px; height: 18px; }
+            .dock { bottom: 0.75rem; padding: 7px 9px; gap: 3px; border-radius: 1rem; }
+            .slide-panel { padding: 0.75rem; }
+            .glow-card { border-radius: 1.15rem; }
+            .grid-animated {
+                -webkit-mask-image: radial-gradient(280px at var(--mx) var(--my), black 0%, transparent 100%);
+                mask-image: radial-gradient(280px at var(--mx) var(--my), black 0%, transparent 100%);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .dock-item { width: 36px; height: 36px; border-radius: 9px; }
+            .dock-icon { width: 15px; height: 15px; }
+            .dock-label { display: none; }
+            .slide-panel { padding: 0.5rem; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ==================== INFINITE GRID BACKGROUND ==================== -->
+    <div class="grid-bg" aria-hidden="true">
+        <div class="grid-static"></div>
+        <div class="grid-animated"></div>
+    </div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <!-- Floating particles injected by JS -->
+    <div id="particles" aria-hidden="true"></div>
+
+    <!-- ==================== MAIN HORIZONTAL SLIDER ==================== -->
+    <div style="position:relative; z-index:10; overflow:hidden;">
+        <div class="slider-track" id="sliderTrack">
+
+            <!-- ========== SLIDE 0 : HOME ========== -->
+            <section class="slide-panel" aria-label="Home">
+                <div class="glow-card shimmer-effect max-w-3xl w-full px-6 py-10 md:px-14 md:py-14 text-center">
+                    <!-- Status badge -->
+                    <div class="flex items-center justify-center gap-2 mb-7">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="text-[10px] font-mono text-white/35 tracking-[0.2em] uppercase">Available Online</span>
+                    </div>
+                    <!-- Typewriter heading -->
+                    <h1 class="text-2xl sm:text-3xl md:text-5xl lg:text-[3.5rem] font-bold tracking-tight leading-[1.15] mb-6">
+                        <span id="typewriterText"></span><span class="typewriter-cursor"></span>
+                    </h1>
+                    <p class="text-white/45 text-sm md:text-base lg:text-lg font-light max-w-md mx-auto mb-9 leading-relaxed">
+                        Exploring the intersection of design and technology through clean code and thoughtful interfaces.
+                    </p>
+                    <!-- CTA Buttons -->
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button onclick="goToSlide(1)" class="px-5 py-2.5 bg-[var(--accent)]/10 border border-[var(--accent)]/20 rounded-full text-[var(--accent)] text-xs sm:text-sm font-medium hover:bg-[var(--accent)]/20 transition-all duration-300">
+                            Explore Profile →
+                        </button>
+                        <button onclick="goToSlide(2)" class="px-5 py-2.5 bg-white/5 border border-white/8 rounded-full text-white/50 text-xs sm:text-sm font-medium hover:bg-white/10 hover:text-white/70 transition-all duration-300">
+                            View Projects
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== SLIDE 1 : PROFILE ========== -->
+            <section class="slide-panel" aria-label="Profile">
+                <div class="glow-card shimmer-effect max-w-4xl w-full px-6 py-8 md:px-12 md:py-11">
+                    <div class="flex flex-col md:flex-row gap-7">
+                        <!-- Avatar column -->
+                        <div class="flex-shrink-0 flex flex-col items-center">
+                            <div class="w-28 h-28 md:w-36 md:h-36 rounded-2xl overflow-hidden border-2 border-white/10 mb-3">
+                                <img src="https://picsum.photos/seed/naura-portrait-2025/400/400.jpg" alt="Naura Khairun Nisa" class="w-full h-full object-cover" loading="lazy">
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span class="text-[10px] text-white/35">Open to opportunities</span>
+                            </div>
+                        </div>
+                        <!-- Info column -->
+                        <div class="flex-1 min-w-0">
+                            <p class="text-[var(--accent)]/70 font-mono text-xs mb-2">// about_me</p>
+                            <h2 class="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight mb-1">Naura Khairun Nisa</h2>
+                            <p class="text-white/40 text-xs sm:text-sm mb-5">Computer Science Student · Semester 4</p>
+                            <p class="text-white/55 text-xs sm:text-sm leading-relaxed mb-6">
+                                Currently pursuing my degree in Computer Science with a deep focus on full-stack web development.
+                                Passionate about building elegant solutions to complex problems. Working as a Full-Stack Intern
+                                while balancing academics and personal creative projects.
+                            </p>
+                            <!-- Stats row -->
+                            <div class="grid grid-cols-3 gap-3 mb-6">
+                                <div class="text-center p-2.5 rounded-xl bg-white/[0.025] border border-white/5">
+                                    <p class="text-lg sm:text-xl font-bold text-[var(--accent)]">3.85</p>
+                                    <p class="text-[9px] text-white/30 mt-0.5 uppercase tracking-wider">GPA</p>
+                                </div>
+                                <div class="text-center p-2.5 rounded-xl bg-white/[0.025] border border-white/5">
+                                    <p class="text-lg sm:text-xl font-bold text-[var(--accent)]">12+</p>
+                                    <p class="text-[9px] text-white/30 mt-0.5 uppercase tracking-wider">Projects</p>
+                                </div>
+                                <div class="text-center p-2.5 rounded-xl bg-white/[0.025] border border-white/5">
+                                    <p class="text-lg sm:text-xl font-bold text-[var(--accent)]">2</p>
+                                    <p class="text-[9px] text-white/30 mt-0.5 uppercase tracking-wider">Sem. Left</p>
+                                </div>
+                            </div>
+                            <!-- Skills -->
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="skill-tag">JavaScript</span>
+                                <span class="skill-tag">React</span>
+                                <span class="skill-tag">Node.js</span>
+                                <span class="skill-tag">Python</span>
+                                <span class="skill-tag">Tailwind CSS</span>
+                                <span class="skill-tag">MySQL</span>
+                                <span class="skill-tag">Git</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== SLIDE 2 : PROJECTS ========== -->
+            <section class="slide-panel" aria-label="Projects">
+                <div class="glow-card shimmer-effect max-w-4xl w-full px-6 py-8 md:px-12 md:py-11">
+                    <p class="text-[var(--accent)]/70 font-mono text-xs mb-2">// my_projects</p>
+                    <h2 class="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight mb-7">Featured Work</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Project 1 -->
+                        <div class="project-card">
+                            <div class="w-full h-28 sm:h-32 rounded-lg overflow-hidden mb-3 bg-white/5">
+                                <img src="https://picsum.photos/seed/ecommerce-dashboard/600/300.jpg" alt="E-Commerce" class="w-full h-full object-cover opacity-75" loading="lazy">
+                            </div>
+                            <h3 class="font-semibold text-sm mb-1.5">E-Commerce Platform</h3>
+                            <p class="text-white/35 text-xs leading-relaxed mb-2.5">Full-stack online store with cart, payment integration, and admin dashboard.</p>
+                            <div class="flex flex-wrap gap-1">
+                                <span class="text-[9px] px-2 py-0.5 rounded-md bg-white/5 text-white/40">React</span>
+                                <span class="text-[9px] px-2 py-0.5 rounded-md bg-white/5 text-white/40">Node.js</span>
+                                <span class="text-[9px] px-2 py-0.5 rounded-md bg-white/5 text-white/40">MongoDB</span>
+                            </div>
+                        </div>
+                        <!-- Project 2 -->
+                        <div class="project-card">
+                            <div class="w-full h-28 sm:h-32 rounded-lg overflow-hidden mb-3 bg-white/5">
+                                <img src="https://picsum.photos/seed/task-management-app/600/300.jpg" alt="Task App" class="w-full h-full object-cover opacity-75" loading="lazy">
+                            </div>
+                            <h3 class="font-semibold text-sm mb-1.5">Task Management App</h3>
+                            <p class="text-white/35 text-xs leading-relaxed mb-2.5">Kanban-style project tracker with real-time collaboration and notifications.</p>
+                            <div class="flex flex-wrap gap-1">
+                                <span class="text-[9px] px-2 py-0.5 rounded-md bg-white/5 text-white/40">Next.js</span>
+                                <span class="text-[9px] px-2 py-0.5 rounded-md bg-white/5 text-white/40">Prisma</span>
+                                <span class="text-[9px] px-2 py-0.5 rounded-md bg-white/5 text-white/40">PostgreSQL</span>
+                            </div>
+                        </div>
+                        <!-- Project 3 -->
+                        <div class="project-card">
+                            <div class="w-full h-28 sm:h-32 rounded-lg overflow-hidden mb-3 bg-white/5">
+                                <img src="https://picsum.photos/seed/weather-forecast-ui/600/300.jpg" alt="Weather" class="w-full h-full object-cover opacity-75" loading="lazy">
+                            </div>
+                            <h3 class="font-semibold text-sm mb-1.5">Weather Dashboard</h3>
+                            <p class="text-white/35 text-xs leading-relaxed mb-2.5">Beautiful weather app with 7-day forecast, maps, and location-based alerts.</p>
+                            <div class="flex flex-wrap gap-1">
+                                <span class="text-[9px] px-2 py-0.5 rounded-md bg-white/5 text-white/40">Vue.js</span>
+                                <span class="text-[9px] px-2 py-0.5 rounded-md bg-white/5 text-white/40">REST API</span>
+                                <span class="text-[9px] px-2 py-0.5 rounded-md bg-white/5 text-white/40">Chart.js</span>
+                            </div>
+                        </div>
+                        <!-- Project 4 -->
+                        <div class="project-card">
+                            <div class="w-full h-28 sm:h-32 rounded-lg overflow-hidden mb-3 bg-white/5">
+                                <img src="https://picsum.photos/seed/ai-chat-interface/600/300.jpg" alt="Chatbot" class="w-full h-full object-cover opacity-75" loading="lazy">
+                            </div>
+                            <h3 class="font-semibold text-sm mb-1.5">AI Chatbot Interface</h3>
+                            <p class="text-white/35 text-xs leading-relaxed mb-2.5">Sleek chat UI with streaming responses and conversation history management.</p>
+                            <div class="flex flex-wrap gap-1">
+                                <span class="text-[9px] px-2 py-0.5 rounded-md bg-white/5 text-white/40">Python</span>
+                                <span class="text-[9px] px-2 py-0.5 rounded-md bg-white/5 text-white/40">Flask</span>
+                                <span class="text-[9px] px-2 py-0.5 rounded-md bg-white/5 text-white/40">OpenAI</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== SLIDE 3 : MUSIC & HOBBIES ========== -->
+            <section class="slide-panel" aria-label="Music and Hobbies">
+                <div class="glow-card shimmer-effect max-w-3xl w-full px-6 py-8 md:px-12 md:py-11">
+                    <p class="text-[var(--accent)]/70 font-mono text-xs mb-2">// now_playing</p>
+                    <h2 class="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight mb-7">Music & Vibes</h2>
+
+                    <!-- Fake music player -->
+                    <div class="p-4 sm:p-5 rounded-2xl bg-white/[0.02] border border-white/5 mb-7">
+                        <div class="flex items-center gap-4">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden flex-shrink-0">
+                                <img src="https://picsum.photos/seed/album-midnight-city/200/200.jpg" alt="Album Art" class="w-full h-full object-cover" loading="lazy">
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="font-semibold text-sm truncate">Midnight City</p>
+                                <p class="text-white/35 text-[11px] mb-3">M83 · Hurry Up, We're Dreaming</p>
+                                <div class="w-full h-1 bg-white/8 rounded-full mb-1.5">
+                                    <div class="w-[62%] h-full bg-[var(--accent)]/50 rounded-full"></div>
+                                </div>
+                                <div class="flex justify-between text-[9px] text-white/25">
+                                    <span>2:31</span><span>4:03</span>
+                                </div>
+                            </div>
+                            <!-- Animated music bars -->
+                            <div class="flex items-end gap-[3px] h-7 flex-shrink-0">
+                                <div class="music-bar" style="animation-delay:0s"></div>
+                                <div class="music-bar" style="animation-delay:0.15s"></div>
+                                <div class="music-bar" style="animation-delay:0.35s"></div>
+                                <div class="music-bar" style="animation-delay:0.08s"></div>
+                                <div class="music-bar" style="animation-delay:0.25s"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Favorite genres -->
+                    <h3 class="text-xs font-semibold mb-3 text-white/60">Favorite Genres</h3>
+                    <div class="flex flex-wrap gap-2 mb-7">
+                        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.03] border border-white/5 text-xs text-white/50">🌸 Lo-fi</span>
+                        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.03] border border-white/5 text-xs text-white/50">🌃 Synthwave</span>
+                        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.03] border border-white/5 text-xs text-white/50">🎵 K-Pop</span>
+                        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.03] border border-white/5 text-xs text-white/50">🎸 Indie</span>
+                        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.03] border border-white/5 text-xs text-white/50">🎹 Classical</span>
+                    </div>
+
+                    <!-- Hobbies grid -->
+                    <h3 class="text-xs font-semibold mb-3 text-white/60">Beyond Coding</h3>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="p-3.5 rounded-xl bg-white/[0.018] border border-white/4">
+                            <i data-lucide="book-open" class="w-4 h-4 text-[var(--accent)]/50 mb-1.5"></i>
+                            <p class="text-xs font-medium">Reading</p>
+                            <p class="text-[10px] text-white/25 mt-0.5">Sci-fi & Philosophy</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-white/[0.018] border border-white/4">
+                            <i data-lucide="camera" class="w-4 h-4 text-[var(--accent)]/50 mb-1.5"></i>
+                            <p class="text-xs font-medium">Photography</p>
+                            <p class="text-[10px] text-white/25 mt-0.5">Street & Nature</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-white/[0.018] border border-white/4">
+                            <i data-lucide="gamepad-2" class="w-4 h-4 text-[var(--accent)]/50 mb-1.5"></i>
+                            <p class="text-xs font-medium">Gaming</p>
+                            <p class="text-[10px] text-white/25 mt-0.5">RPG & Puzzle</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-white/[0.018] border border-white/4">
+                            <i data-lucide="palette" class="w-4 h-4 text-[var(--accent)]/50 mb-1.5"></i>
+                            <p class="text-xs font-medium">Digital Art</p>
+                            <p class="text-[10px] text-white/25 mt-0.5">UI Illustrations</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== SLIDE 4 : FAVORITES ========== -->
+            <section class="slide-panel" aria-label="Favorites">
+                <div class="glow-card shimmer-effect max-w-3xl w-full px-6 py-8 md:px-12 md:py-11">
+                    <p class="text-[var(--accent)]/70 font-mono text-xs mb-2">// favorites</p>
+                    <h2 class="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight mb-7">Favorites</h2>
+
+                    <!-- Dev tools -->
+                    <h3 class="text-xs font-semibold mb-3 text-white/60">🔧 Dev Tools I Love</h3>
+                    <div class="space-y-2.5 mb-7">
+                        <div class="flex items-center gap-3.5 p-3 rounded-xl bg-white/[0.018] border border-white/4">
+                            <div class="w-9 h-9 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0">
+                                <span class="text-blue-400 font-mono text-[10px] font-bold">VS</span>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs font-medium">VS Code</p>
+                                <p class="text-[10px] text-white/25">Primary code editor</p>
+                            </div>
+                            <span class="text-[var(--accent)] text-[10px] font-mono">#1</span>
+                        </div>
+                        <div class="flex items-center gap-3.5 p-3 rounded-xl bg-white/[0.018] border border-white/4">
+                            <div class="w-9 h-9 rounded-lg bg-purple-500/10 flex items-center justify-center flex-shrink-0">
+                                <span class="text-purple-400 font-mono text-[10px] font-bold">Fi</span>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs font-medium">Figma</p>
+                                <p class="text-[10px] text-white/25">UI/UX design</p>
+                            </div>
+                            <span class="text-[var(--accent)] text-[10px] font-mono">#2</span>
+                        </div>
+                        <div class="flex items-center gap-3.5 p-3 rounded-xl bg-white/[0.018] border border-white/4">
+                            <div class="w-9 h-9 rounded-lg bg-orange-500/10 flex items-center justify-center flex-shrink-0">
+                                <span class="text-orange-400 font-mono text-[10px] font-bold">Gh</span>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs font-medium">GitHub</p>
+                                <p class="text-[10px] text-white/25">Version control & collab</p>
+                            </div>
+                            <span class="text-[var(--accent)] text-[10px] font-mono">#3</span>
+                        </div>
+                    </div>
+
+                    <!-- Favorite quote -->
+                    <h3 class="text-xs font-semibold mb-3 text-white/60">💬 Quote I Live By</h3>
+                    <div class="p-5 rounded-2xl bg-white/[0.018] border border-white/4 relative">
+                        <span class="text-4xl text-[var(--accent)]/15 absolute top-2 left-4 font-serif leading-none">"</span>
+                        <p class="text-white/65 text-sm italic leading-relaxed pl-7">
+                            The best way to predict the future is to invent it.
+                        </p>
+                        <p class="text-white/25 text-xs mt-2.5 pl-7">— Alan Kay</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== SLIDE 5 : SETTINGS / CONTACT ========== -->
+            <section class="slide-panel" aria-label="Contact">
+                <div class="glow-card shimmer-effect max-w-3xl w-full px-6 py-8 md:px-12 md:py-11">
+                    <p class="text-[var(--accent)]/70 font-mono text-xs mb-2">// contact & settings</p>
+                    <h2 class="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight mb-7">Get in Touch</h2>
+
+                    <!-- Contact links -->
+                    <div class="space-y-2.5 mb-8">
+                        <a href="mailto:naura.khairun@example.com" class="contact-row group">
+                            <div class="w-9 h-9 rounded-lg bg-[var(--accent)]/8 flex items-center justify-center flex-shrink-0">
+                                <i data-lucide="mail" class="w-4 h-4 text-[var(--accent)]/60"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs font-medium">Email</p>
+                                <p class="text-[10px] text-white/30 truncate">naura.khairun@example.com</p>
+                            </div>
+                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-white/15 group-hover:text-[var(--accent)]/40 transition-colors flex-shrink-0"></i>
+                        </a>
+                        <a href="#" class="contact-row group">
+                            <div class="w-9 h-9 rounded-lg bg-blue-500/8 flex items-center justify-center flex-shrink-0">
+                                <i data-lucide="linkedin" class="w-4 h-4 text-blue-400/60"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs font-medium">LinkedIn</p>
+                                <p class="text-[10px] text-white/30 truncate">linkedin.com/in/naura-khairun</p>
+                            </div>
+                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-white/15 group-hover:text-[var(--accent)]/40 transition-colors flex-shrink-0"></i>
+                        </a>
+                        <a href="#" class="contact-row group">
+                            <div class="w-9 h-9 rounded-lg bg-white/4 flex items-center justify-center flex-shrink-0">
+                                <i data-lucide="github" class="w-4 h-4 text-white/55"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs font-medium">GitHub</p>
+                                <p class="text-[10px] text-white/30 truncate">github.com/naura-khairun</p>
+                            </div>
+                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-white/15 group-hover:text-[var(--accent)]/40 transition-colors flex-shrink-0"></i>
+                        </a>
+                        <a href="#" class="contact-row group">
+                            <div class="w-9 h-9 rounded-lg bg-pink-500/8 flex items-center justify-center flex-shrink-0">
+                                <i data-lucide="instagram" class="w-4 h-4 text-pink-400/60"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs font-medium">Instagram</p>
+                                <p class="text-[10px] text-white/30 truncate">@naura.khairun</p>
+                            </div>
+                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-white/15 group-hover:text-[var(--accent)]/40 transition-colors flex-shrink-0"></i>
+                        </a>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="text-center pt-5 border-t border-white/5">
+                        <p class="text-white/18 text-[10px] font-mono">Built with ♥ and lots of coffee</p>
+                        <p class="text-white/10 text-[9px] font-mono mt-1">© 2025 Naura Khairun Nisa · v1.0</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- ==================== MACOS-STYLE DOCK ==================== -->
+    <nav class="dock" id="dock" aria-label="Main navigation">
+        <div class="dock-item active shimmer-effect" data-slide="0" role="button" tabindex="0" aria-label="Home" onclick="goToSlide(0)">
+            <span class="dock-label">Home</span>
+            <i data-lucide="home" class="dock-icon"></i>
+            <span class="dock-dot"></span>
+        </div>
+        <div class="dock-item shimmer-effect" data-slide="1" role="button" tabindex="0" aria-label="Profile" onclick="goToSlide(1)">
+            <span class="dock-label">Profile</span>
+            <i data-lucide="user" class="dock-icon"></i>
+            <span class="dock-dot"></span>
+        </div>
+        <div class="dock-item shimmer-effect" data-slide="2" role="button" tabindex="0" aria-label="Projects" onclick="goToSlide(2)">
+            <span class="dock-label">Projects</span>
+            <i data-lucide="code-2" class="dock-icon"></i>
+            <span class="dock-dot"></span>
+        </div>
+        <div class="dock-item shimmer-effect" data-slide="3" role="button" tabindex="0" aria-label="Music" onclick="goToSlide(3)">
+            <span class="dock-label">Music</span>
+            <i data-lucide="music" class="dock-icon"></i>
+            <span class="dock-dot"></span>
+        </div>
+        <div class="dock-item shimmer-effect" data-slide="4" role="button" tabindex="0" aria-label="Favorites" onclick="goToSlide(4)">
+            <span class="dock-label">Favorites</span>
+            <i data-lucide="heart" class="dock-icon"></i>
+            <span class="dock-dot"></span>
+        </div>
+        <div class="dock-item shimmer-effect" data-slide="5" role="button" tabindex="0" aria-label="Contact" onclick="goToSlide(5)">
+            <span class="dock-label">Contact</span>
+            <i data-lucide="send" class="dock-icon"></i>
+            <span class="dock-dot"></span>
+        </div>
+    </nav>
+
+    <!-- Slide counter (top-right) -->
+    <div class="fixed top-5 right-5 z-50 font-mono text-[10px] text-white/15 select-none">
+        <span id="slideIndicator">01</span><span class="text-white/8"> / 06</span>
+    </div>
+
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+    (function () {
+        'use strict';
+
+        // ------------------------------------------------
+        // State
+        // ------------------------------------------------
+        let currentSlide = 0;
+        const TOTAL = 6;
+
+        const sliderTrack  = document.getElementById('sliderTrack');
+        const dockItems    = document.querySelectorAll('.dock-item');
+        const indicator    = document.getElementById('slideIndicator');
+        const panels       = document.querySelectorAll('.slide-panel');
+
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // ------------------------------------------------
+        // 1. INFINITE GRID — Mouse Spotlight
+        // ------------------------------------------------
+        document.addEventListener('mousemove', function (e) {
+            // Grid spotlight follows cursor
+            document.documentElement.style.setProperty('--mx', e.clientX + 'px');
+            document.documentElement.style.setProperty('--my', e.clientY + 'px');
+
+            // Card inner glow follows cursor
+            var card = panels[currentSlide] && panels[currentSlide].querySelector('.glow-card');
+            if (card) {
+                var r = card.getBoundingClientRect();
+                card.style.setProperty('--card-mx', (e.clientX - r.left) + 'px');
+                card.style.setProperty('--card-my', (e.clientY - r.top) + 'px');
+            }
+
+            // Dock magnification
+            dockMagnify(e.clientX);
+        });
+
+        // ------------------------------------------------
+        // 2. HORIZONTAL SLIDER (GSAP powered)
+        // ------------------------------------------------
+        window.goToSlide = function (idx) {
+            if (idx < 0 || idx >= TOTAL || idx === currentSlide) return;
+            currentSlide = idx;
+
+            gsap.to(sliderTrack, {
+                x: -idx * window.innerWidth,
+                duration: 0.85,
+                ease: 'power3.out'
+            });
+
+            // Update dock active state
+            dockItems.forEach(function (item, i) {
+                item.classList.toggle('active', i === idx);
+            });
+
+            // Update indicator
+            indicator.textContent = String(idx + 1).padStart(2, '0');
+
+            // Subtle card entrance
+            var card = panels[idx] && panels[idx].querySelector('.glow-card');
+            if (card) {
+                gsap.fromTo(card,
+                    { opacity: 0.45, y: 22 },
+                    { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out', delay: 0.15 }
+                );
+            }
+        };
+
+        // Re-calc on resize
+        window.addEventListener('resize', function () {
+            gsap.set(sliderTrack, { x: -currentSlide * window.innerWidth });
+        });
+
+        // Keyboard nav
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goToSlide(currentSlide + 1);
+            if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   goToSlide(currentSlide - 1);
+        });
+
+        // Dock keyboard support
+        dockItems.forEach(function (item) {
+            item.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    item.click();
+                }
+            });
+        });
+
+        // Touch / swipe support
+        var touchX = 0;
+        document.addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; }, { passive: true });
+        document.addEventListener('touchend', function (e) {
+            var diff = touchX - e.changedTouches[0].clientX;
+            if (Math.abs(diff) > 55) {
+                goToSlide(currentSlide + (diff > 0 ? 1 : -1));
+            }
+        });
+
+        // ------------------------------------------------
+        // 3. TYPEWRITER EFFECT
+        // ------------------------------------------------
+        (function typewriter() {
+            var el = document.getElementById('typewriterText');
+            var text = 'Welcome to My Digital Portfolio';
+            var i = 0;
+
+            setTimeout(function run() {
+                if (i < text.length) {
+                    el.textContent += text.charAt(i);
+                    i++;
+                    setTimeout(run, 62);
+                }
+            }, 900);
+        })();
+
+        // ------------------------------------------------
+        // 4. MACOS DOCK MAGNIFICATION
+        // ------------------------------------------------
+        function dockMagnify(mx) {
+            var dock = document.getElementById('dock');
+            var dr = dock.getBoundingClientRect();
+
+            // Only magnify when cursor is near the dock
+            if (mx < dr.left - 120 || mx > dr.right + 120) {
+                dockItems.forEach(function (item) {
+                    item.style.transform = '';
+                });
+                return;
+            }
+
+            dockItems.forEach(function (item) {
+                var ir = item.getBoundingClientRect();
+                var center = ir.left + ir.width / 2;
+                var dist = Math.abs(mx - center);
+                var range = 110;
+
+                if (dist < range) {
+                    var s = 1 + 0.42 * (1 - dist / range);
+                    var ty = -(s - 1) * 16;
+                    item.style.transform = 'scale(' + s + ') translateY(' + ty + 'px)';
+                } else {
+                    item.style.transform = '';
+                }
+            });
+        }
+
+        // Reset dock on leave
+        document.getElementById('dock').addEventListener('mouseleave', function () {
+            dockItems.forEach(function (item) { item.style.transform = ''; });
+        });
+
+        // ------------------------------------------------
+        // 5. FLOATING PARTICLES
+        // ------------------------------------------------
+        (function createParticles() {
+            var container = document.getElementById('particles');
+            var count = 18;
+
+            for (var i = 0; i < count; i++) {
+                var p = document.createElement('div');
+                p.className = 'particle';
+                var size = 1 + Math.random() * 2;
+                p.style.cssText =
+                    'left:' + (Math.random() * 100) + '%;' +
+                    'width:' + size + 'px;height:' + size + 'px;' +
+                    'animation:particleFloat ' + (9 + Math.random() * 14) + 's linear ' + (Math.random() * 12) + 's infinite;';
+                container.appendChild(p);
+            }
+        })();
+
+        // ------------------------------------------------
+        // 6. ENTRANCE ANIMATIONS (on load)
+        // ------------------------------------------------
+        window.addEventListener('load', function () {
+            // First card fade-in
+            var firstCard = panels[0].querySelector('.glow-card');
+            gsap.fromTo(firstCard,
+                { opacity: 0, y: 45, scale: 0.96 },
+                { opacity: 1, y: 0, scale: 1, duration: 1.1, ease: 'power3.out', delay: 0.25 }
+            );
+            // Dock slide up
+            gsap.fromTo('#dock',
+                { opacity: 0, y: 35 },
+                { opacity: 1, y: 0, duration: 0.9, ease: 'power2.out', delay: 0.65 }
+            );
+
+            // Indicator fade
+            gsap.fromTo('#slideIndicator',
+                { opacity: 0 }, { opacity: 1, duration: 0.8, delay: 1 }
+            );
+        });
+
+    })();
+    </script>
+
+</body>
+</html>

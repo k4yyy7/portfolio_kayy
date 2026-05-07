@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Naura Business Card</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { 
+      font-family: 'Fira Code', monospace; 
+      background: linear-gradient(135deg, #0a0a15 0%, #1a1a2e 50%, #0f1628 100%);
+      overflow: hidden;
+      height: 100vh;
+    }
+    
+    /* Business Card Container */
+    .business-card-container {
+      perspective: 2000px;
+      perspective-origin: 50% 60px;
+    }
+    
+    .business-card {
+      width: 400px;
+      height: 220px;
+      background: linear-gradient(145deg, #121212 0%, #0a0a0a 100%);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      box-shadow: 0 30px 60px -20px rgba(0,0,0,0.9);
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      will-change: transform;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    
+    /* Auto-Float Animation */
+    @keyframes floatBusinessCard {
+      0%, 100% { transform: translateY(0px) rotateX(0deg) rotateY(0deg); }
+      50% { transform: translateY(-10px) rotateX(1deg) rotateY(-1deg); }
+    }
+    .business-card { animation: floatBusinessCard 5s ease-in-out infinite; }
+
+    /* 1. WHITE GLOSS SHINE (::before) - Linear Gradient */
+    .business-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -150%;
+      width: 150%;
+      height: 100%;
+      background: linear-gradient(
+        90deg, 
+        transparent 0%, 
+        rgba(255, 255, 255, 0.08) 40%, 
+        rgba(255, 255, 255, 0.25) 50%, 
+        rgba(255, 255, 255, 0.08) 60%, 
+        transparent 100%
+      );
+      transition: none;
+      z-index: 25;
+      pointer-events: none;
+    }
+    
+    .business-card:hover::before {
+      left: 150%;
+      transition: left 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    
+    /* 2. WHITE CURSOR SPOTLIGHT (::after) - Radial White */
+    .business-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(
+        circle 80px at var(--mx, 50%) var(--my, 50%), 
+        rgba(255, 255, 255, 0.15) 0%, 
+        rgba(255, 255, 255, 0.05) 50%, 
+        transparent 100%
+      );
+      opacity: 0;
+      transition: opacity 0.4s ease-out;
+      z-index: 20;
+      pointer-events: none;
+      border-radius: 12px;
+    }
+    
+    .business-card:hover::after { opacity: 1; }
+
+    /* Hover 3D Tilt */
+    .business-card:hover {
+      animation-play-state: paused !important;
+      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.03) !important;
+      border-color: rgba(255, 255, 255, 0.3);
+      box-shadow: 
+        0 40px 80px -20px rgba(0,0,0,1), 
+        0 0 25px rgba(255,255,255,0.1);
+    }
+
+    /* Header Bar */
+    .header-bar {
+      height: 36px; 
+      padding: 0 14px; 
+      background: rgba(0,0,0,0.6);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      display: flex; 
+      align-items: center; 
+      gap: 8px; 
+      flex-shrink: 0;
+    }
+    
+    .window-controls { display: flex; gap: 6px; }
+    .window-control { 
+      width: 10px; 
+      height: 10px; 
+      border-radius: 50%; 
+      transition: transform 0.2s;
+    }
+    .window-control:hover { transform: scale(1.1); }
+    .close { background: #ff5f57; }
+    .minimize { background: #ffbd2e; }
+    .maximize { background: #28ca42; }
+    
+    .filename { 
+      font-size: 11px; 
+      color: #aaa; 
+      flex: 1; 
+      text-align: center; 
+      font-weight: 500;
+    }
+    
+    .icons-row { 
+      display: flex; 
+      gap: 6px; 
+      margin-left: auto; 
+      opacity: 0.8;
+    }
+    .header-icon { 
+      width: 12px; 
+      height: 12px; 
+      stroke: #888; 
+      stroke-width: 2.5;
+      transition: all 0.2s;
+    }
+    .header-icon:hover { stroke: #fff; transform: scale(1.2); }
+
+    /* 3. FLEXBOX EDITOR LAYOUT */
+    .code-editor { 
+      flex: 1; 
+      display: flex; 
+      background: #0c0c0c; 
+      position: relative;
+      line-height: 1.5; /* Sinkron vertikal */
+    }
+    
+    /* Line Numbers - Fixed Left */
+    .line-numbers { 
+      flex-shrink: 0;
+      width: 32px;
+      padding: 16px 0 12px 0;
+      font-size: 12px;
+      color: #555;
+      background: #0a0a0a;
+      border-right: 1px solid #1f1f1f;
+      text-align: right;
+      font-weight: 400;
+      line-height: 1.5;
+      overflow: hidden;
+      display: block;
+    }
+    
+    /* Code Content - Scrollable Right */
+    .code-scroll {
+      flex: 1;
+      padding: 16px 20px 12px 16px;
+      overflow-y: auto;
+      line-height: 1.5; /* EXACT sama dengan line-numbers */
+      font-size: 12px;
+      color: #e0e0e0;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.2) #1a1a1a;
+    }
+    
+    .code-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .code-scroll::-webkit-scrollbar-track {
+      background: #1a1a1a;
+    }
+    .code-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.2);
+      border-radius: 2px;
+    }
+    
+    /* Clean Syntax Spans */
+    .json-key { 
+      color: #ff6b6b; 
+      font-weight: 500; 
+    }
+    .json-string { 
+      color: #ffd54f; 
+    }
+    .json-bracket { 
+      color: #ccc; 
+    }
+
+    /* Status Bar */
+    .status-bar {
+      height: 22px; 
+      padding: 0 14px; 
+      background: #080808;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      display: flex; 
+      align-items: center; 
+      justify-content: space-between;
+      font-size: 10px; 
+      color: #666; 
+      border-radius: 0 0 12px 12px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-8">
+  
+  <div class="business-card-container">
+    <div class="business-card" id="businessCard">
+      
+      <!-- Header Bar -->
+      <div class="header-bar">
+        <div class="window-controls">
+          <div class="window-control close"></div>
+          <div class="window-control minimize"></div>
+          <div class="window-control maximize"></div>
+        </div>
+        
+        <div class="filename">Business Card.json</div>
+        
+        <div class="icons-row">
+          <i data-lucide="file-text" class="header-icon"></i>
+          <i data-lucide="folder" class="header-icon"></i>
+          <i data-lucide="download" class="header-icon" id="downloadCard"></i>
+          <i data-lucide="bracket" class="header-icon"></i>
+          <i data-lucide="settings" class="header-icon"></i>
+        </div>
+        
+        <div class="status-dot w-2 h-2 bg-emerald-500 rounded-full animate-pulse ml-1"></div>
+      </div>
+      
+      <!-- FLEXBOX Code Editor -->
+      <div class="code-editor">
+        <!-- Fixed Line Numbers -->
+        <div class="line-numbers">
+          <pre style="margin:0; font-family:inherit; font-size:inherit; line-height:1.5; background:none; color:inherit; text-align:right;">
+1
+2
+3
+4
+5
+6
+          </pre>
+        </div>
+        
+        <!-- Scrollable Code -->
+        <div class="code-scroll">
+          <code>
+<span class="json-bracket">&#123;</span><br>
+<span class="json-gutter"></span><span class="json-bracket">"</span><span class="json-key">name</span><span class="json-bracket">"</span>: <span class="json-bracket">"</span><span class="json-string">Naura Khairn Nisa'</span><span class="json-bracket">"</span>,<br>
+<span class="json-gutter"></span><span class="json-bracket">"</span><span class="json-key">title</span><span class="json-bracket">"</span>: <span class="json-bracket">"</span><span class="json-string">Full-stack Developer</span><span class="json-bracket">"</span>,<br>
+<span class="json-gutter"></span><span class="json-bracket">"</span><span class="json-key">email</span><span class="json-bracket">"</span>: <span class="json-bracket">"</span><span class="json-string">naurak688@gmail.com</span><span class="json-bracket">"</span>,<br>
+<span class="json-gutter"></span><span class="json-bracket">"</span><span class="json-key">link</span><span class="json-bracket">"</span>: <span class="json-bracket">"</span><span class="json-string">https://github.com/k4yyy7</span><span class="json-bracket">"</span><br>
+<span class="json-bracket">&#125;</span>
+              <!-- /* Gutter/indent agar kode sejajar dengan angka dan ada jarak */
+              .json-gutter {
+                display: inline-block;
+                width: 12px;
+              } -->
+          </code>
+        </div>
+      </div>
+      
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <span>UTF-8 • LF • Tab Size: 2</span>
+        <span>Ln 1, Col 28</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script>
+    lucide.createIcons();
+    
+    const card = document.getElementById('businessCard');
+    
+    // 3D Tilt + Cursor Position
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      
+      const rotateX = (y - centerY) / 30;
+      const rotateY = (centerX - x) / 30;
+      
+      card.style.setProperty('--rx', `${rotateX}deg`);
+      card.style.setProperty('--ry', `${rotateY}deg`);
+      card.style.setProperty('--mx', `${x}px`);
+      card.style.setProperty('--my', `${y}px`);
+    });
+    
+    card.addEventListener('mouseleave', () => {
+      card.style.setProperty('--rx', '0deg');
+      card.style.setProperty('--ry', '0deg');
+    });
+
+    // Download JSON functionality
+    document.getElementById('downloadCard').addEventListener('click', function() {
+      const data = {
+        name: "Naura Khairn Nisa'",
+        title: "Full-stack Developer",
+        email: "naurak688@gmail.com",
+        link: "https://github.com/k4yyy7"
+      };
+      const json = JSON.stringify(data, null, 2);
+      const blob = new Blob([json], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Business Card.json';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 100);
+    });
+  </script>
+</body>
+</html>
