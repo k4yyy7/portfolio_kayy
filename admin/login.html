@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Control Room — The Black Archive</title>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23050505'/><text x='16' y='23' font-size='19' font-family='monospace' fill='%23F5F5F5' text-anchor='middle'>N</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/theme.css">
+<link rel="stylesheet" href="../assets/css/layout.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body class="admin-body">
+
+<div class="admin-login">
+  <div class="admin-login__card">
+    <div class="admin-login__brand">
+      <span class="nav__brand">NAURA KHAIRUN NISA</span>
+      <span class="admin-login__tag">CONTROL ROOM · PRIVATE</span>
+    </div>
+
+    <h1 class="admin-login__title">Authenticate</h1>
+    <p class="admin-login__sub">This area is not indexed and is not listed in the public navigation. Access is enforced by Supabase Auth and row-level security.</p>
+
+    <form id="loginForm" class="admin-login__form">
+      <div>
+        <label class="field-label" for="email">Email</label>
+        <input class="field" id="email" type="email" autocomplete="username" placeholder="you@example.com" required>
+      </div>
+      <div>
+        <label class="field-label" for="password">Password</label>
+        <input class="field" id="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+      </div>
+      <button class="btn btn--solid btn--block" type="submit" id="loginBtn">Enter Control Room</button>
+      <div class="form-status" id="loginStatus" role="status" aria-live="polite"></div>
+      <button class="btn btn--ghost btn--sm btn--block" type="button" id="signupBtn">Create account</button>
+    </form>
+
+    <div class="admin-login__foot">
+      <a href="../index.html">← Back to the archive</a>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="admin-auth.js"></script>
+</body>
+</html>

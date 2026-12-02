@@ -10,15 +10,19 @@ let iconMenu = document.querySelector('#menu-icon');
 let linkNav = document.querySelector('.link-nav-hp');
 let isClik = false;
 
-iconMenu.addEventListener('click', function () {
-    if (isClik) {
-        linkNav.style.left = '0%';
-        isClik = false;
-    } else {
-        linkNav.style.left = '-80%';
-        isClik = true;
-    }
-});
+// This script is shared by pages that have no navbar (e.g. projects.html),
+// so every element it touches has to be optional.
+if (iconMenu && linkNav) {
+    iconMenu.addEventListener('click', function () {
+        if (isClik) {
+            linkNav.style.left = '0%';
+            isClik = false;
+        } else {
+            linkNav.style.left = '-80%';
+            isClik = true;
+        }
+    });
+}
 
 document.addEventListener("DOMContentLoaded", function () {
     // ✨ Typing effect
@@ -27,6 +31,7 @@ document.addEventListener("DOMContentLoaded", function () {
     let index = 0;
 
     function typeText() {
+        if (!typingElement) return;
         if (index < text.length) {
             typingElement.innerHTML += text[index++];
             setTimeout(typeText, 100);
@@ -36,6 +41,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function deleteText() {
+        if (!typingElement) return;
         if (index > 0) {
             typingElement.innerHTML = typingElement.innerHTML.slice(0, -1);
             index--;

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050505">
+<title>Not Found — The Black Archive</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23050505'/><text x='16' y='23' font-size='19' font-family='monospace' fill='%23F5F5F5' text-anchor='middle'>N</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/theme.css">
+<link rel="stylesheet" href="assets/css/layout.css">
+<style>
+  .nf {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.6rem;
+    text-align: center;
+    padding: 2rem 1.2rem;
+    position: relative;
+  }
+  .nf__code {
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 22vw, 12rem);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.28);
+  }
+  .nf__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 4vw, 1.8rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .nf__sub {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0;
+  }
+  .nf__actions { display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: center; }
+</style>
+</head>
+<body>
+  <div class="nf">
+    <p class="nf__sub">Error 404 · File Not Archived</p>
+    <h1 class="nf__code">404</h1>
+    <h2 class="nf__title">This record does not exist.</h2>
+    <p class="nf__sub">The page you requested was never filed in the archive.</p>
+    <div class="nf__actions">
+      <a href="index.html" class="btn btn--solid">Return to the Archive</a>
+      <a href="projects.html" class="btn">Browse Projects</a>
+    </div>
+  </div>
+</body>
+</html>

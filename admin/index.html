@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Control Room — The Black Archive</title>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23050505'/><text x='16' y='23' font-size='19' font-family='monospace' fill='%23F5F5F5' text-anchor='middle'>N</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/theme.css">
+<link rel="stylesheet" href="../assets/css/layout.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body class="admin-body">
+
+<div class="admin-shell" id="adminShell">
+
+  <!-- SIDEBAR -->
+  <aside class="admin-side" id="adminSide">
+    <div class="admin-side__brand">
+      <span class="nav__brand">NAURA</span>
+      <span class="admin-side__tag">CONTROL ROOM</span>
+    </div>
+
+    <nav class="admin-nav">
+      <button class="admin-nav__item is-active" data-view="dashboard"><i data-lucide="layout-dashboard"></i> Dashboard</button>
+      <button class="admin-nav__item" data-view="projects"><i data-lucide="folder"></i> Projects</button>
+      <button class="admin-nav__item" data-view="finance"><i data-lucide="banknote"></i> Finance</button>
+      <button class="admin-nav__item" data-view="music"><i data-lucide="music"></i> Music</button>
+      <button class="admin-nav__item" data-view="logs"><i data-lucide="book-open"></i> Builder's Log</button>
+      <button class="admin-nav__item" data-view="profile"><i data-lucide="user"></i> Profile</button>
+      <button class="admin-nav__item" data-view="settings"><i data-lucide="settings"></i> Settings</button>
+    </nav>
+
+    <div class="admin-side__foot">
+      <a href="../index.html" class="btn btn--sm btn--block"><i data-lucide="external-link"></i> View Site</a>
+      <button class="btn btn--sm btn--block" id="logoutBtn"><i data-lucide="log-out"></i> Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+    <header class="admin-top">
+      <button class="nav__burger" id="adminBurger" type="button" aria-label="Toggle menu"><span></span></button>
+      <div>
+        <h1 class="admin-top__title" id="viewTitle">Dashboard</h1>
+        <div class="admin-top__sub" id="viewSub">Live overview of the archive</div>
+      </div>
+      <div class="admin-top__right">
+        <span class="admin-pill" id="connPill"><i data-lucide="wifi"></i> Connecting</span>
+        <span class="admin-top__user" id="adminEmail"></span>
+      </div>
+    </header>
+
+    <div class="admin-view" id="viewRoot"></div>
+  </main>
+</div>
+
+<div class="admin-modal" id="adminModal" role="dialog" aria-modal="true">
+  <div class="admin-modal__backdrop"></div>
+  <div class="admin-modal__panel">
+    <div class="admin-modal__head">
+      <h3 id="adminModalTitle">Edit</h3>
+      <button class="radio__btn" type="button" id="adminModalClose" aria-label="Close"><i data-lucide="x"></i></button>
+    </div>
+    <div class="admin-modal__body" id="adminModalBody"></div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
