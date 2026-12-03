@@ -308,8 +308,10 @@ $$;
 --     (reduces revenue) and still requires payment_status = 'completed'.
 --   * 'adjustment' rows are added as-is (signed via the amount field).
 -- ============================================================================
+-- A plain function, not a trigger function: it is also called directly by the
+-- settings trigger and by the initial snapshot below.
 create or replace function public.refresh_public_metrics()
-returns trigger
+returns void
 language plpgsql
 security definer
 set search_path = public
@@ -382,6 +384,19 @@ begin
   group by 1
   order by 1;
 
+  return;
+end;
+$$;
+
+-- Trigger wrapper: the trigger itself must call a function that RETURNS TRIGGER.
+create or replace function public.trg_refresh_public_metrics()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  perform public.refresh_public_metrics();
   return null;
 end;
 $$;
@@ -389,7 +404,7 @@ $$;
 drop trigger if exists trg_transactions_metrics on public.transactions;
 create trigger trg_transactions_metrics
   after insert or update or delete on public.transactions
-  for each statement execute function public.refresh_public_metrics();
+  for each statement execute function public.trg_refresh_public_metrics();
 
 -- Keep the aggregate target in sync when site_settings changes.
 create or replace function public.refresh_metrics_on_settings()
@@ -420,6 +435,7 @@ alter table public.profiles enable row level security;
 -- There is deliberately NO policy that lets an anonymous visitor read the
 -- table directly — the public site reads the `public_profile` view below.
 drop policy if exists profiles_read_public on public.profiles;
+drop policy if exists profiles_read_authenticated on public.profiles;
 create policy profiles_read_authenticated on public.profiles
   for select using (auth.uid() = id or public.is_admin());
 
@@ -589,7 +605,51 @@ exception when duplicate_object then null;
 end $$;
 
 -- ============================================================================
--- 18. Seed the default playlists (matching the site's Coding Radio lists)
+-- 18. TABLE PRIVILEGES
+--     Tables created from the SQL editor do not inherit Supabase's default
+--     privileges, so the roles are granted explicitly here. RLS still applies:
+--     a grant only opens the door, the policy decides who gets through.
+-- ============================================================================
+
+-- Anonymous visitors: read the public-safe tables only. No write access.
+grant select on
+  public.projects,
+  public.skills,
+  public.experience,
+  public.site_settings,
+  public.playlists,
+  public.tracks,
+  public.builder_logs,
+  public.public_metrics,
+  public.public_revenue_monthly,
+  public.public_milestones,
+  public.public_profile
+  to anon;
+
+-- Signed-in admins: manage content. The RLS policies check public.is_admin().
+grant select, insert, update, delete on
+  public.projects,
+  public.skills,
+  public.experience,
+  public.site_settings,
+  public.playlists,
+  public.tracks,
+  public.builder_logs,
+  public.transactions
+  to authenticated;
+
+grant select on
+  public.profiles,
+  public.public_metrics,
+  public.public_revenue_monthly,
+  public.public_milestones
+  to authenticated;
+
+grant usage, select on all sequences in schema public to anon, authenticated;
+grant all on all tables in schema public to service_role;
+
+-- ============================================================================
+-- 19. Seed the default playlists (matching the site's Coding Radio lists)
 -- ============================================================================
 insert into public.playlists (name, slug, position) values
   ('Deep Work', 'deep-work', 0),

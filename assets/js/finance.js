@@ -233,7 +233,10 @@
     var note = document.getElementById('mConnectionNote');
     if (note) {
       if (m.connected) {
-        note.innerHTML = '<i data-lucide="radio"></i> Live · updated via Supabase Realtime';
+        var zero = Number(m.totalRevenue || 0) === 0;
+        note.innerHTML = zero
+          ? '<i data-lucide="radio"></i> Live — but no completed transactions yet, so every figure is still zero. Add one in the Control Room.'
+          : '<i data-lucide="radio"></i> Live · updated via Supabase Realtime';
         note.classList.remove('is-offline');
       } else {
         note.innerHTML = '<i data-lucide="plug-zap"></i> Supabase not connected — figures stay at zero until you add a project and enter transactions in the admin panel.';

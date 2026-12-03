@@ -150,34 +150,36 @@ admin/login.html              Auth screen
 
 ## 5. Configuration
 
-Only **two** values need to be set, and they go in `assets/js/config.js`:
+The Supabase project is connected. These two values are already set in `assets/js/config.js`:
 
 ```js
 window.ARCHIVE_CONFIG = {
-  supabaseUrl: 'https://YOUR-PROJECT-REF.supabase.co',
-  supabaseAnonKey: 'eyJhbGciOi...',   // the anon / publishable key
+  supabaseUrl: 'https://yhvrcgscnttzwbnmijla.supabase.co',
+  supabaseAnonKey: 'sb_publishable_...',   // the publishable (anon) key
   financialTarget: 100000000,
   ...
 };
 ```
 
-Find both at **Supabase Dashboard → Project Settings → API**.
+They live at **Supabase Dashboard → Project Settings → API**.
 
-**Leave them empty and the site runs in local mode** — real seeded project data, zeroed finances with an explicit "Supabase not connected" notice. `.env.example` documents the same two values for deployments that inject environment variables.
+**Empty them and the site runs in local mode** — real seeded project data, zeroed finances with an explicit "Supabase not connected" notice. `.env.example` documents the same two values for deployments that inject environment variables.
+
+The site probes the database on load. If the project is reachable but the SQL migrations have not been run, it says so in the **PROBLEMS** panel and keeps running on the local seed instead of failing.
 
 ### About keys — read this
 
-- The frontend uses **only** the anon/publishable key. That key is designed to be public; Row Level Security is what protects your data.
-- **Never** put the `service_role` key in any file that ships to the browser. It bypasses RLS entirely. It is only needed if you later add a server-side function (e.g. emailing invoices) — and it belongs in a server environment variable, never in `config.js`.
-- The private `transactions` table has **no** public read policy. Even with the anon key, nobody can read your client names, amounts, or notes from the browser.
+- The frontend uses **only** the publishable (anon) key. That key is designed to be public; Row Level Security is what protects your data.
+- **Never** put the `secret` / `service_role` key in any file that ships to the browser. It bypasses RLS entirely. It is only needed if you later add a server-side function (e.g. emailing invoices) — and it belongs in a server environment variable, never in `config.js`.
+- The private `transactions` table has **no** public read policy. Even with the publishable key, nobody can read your client names, amounts, or notes from the browser.
 
 ### What still needs your attention
 
 | Item | Where | Why |
 | --- | --- | --- |
-| Supabase URL + anon key | `assets/js/config.js` | Until they are set, finances and admin-managed content fall back to the local seed. |
 | `moth-to-a-flame.mp3` is 0 bytes | repo root | The player detects it and skips the track. Replace the file with a real MP3. |
-| The admin account | Supabase Dashboard → Authentication | See section 7. |
+| Change the admin password | Supabase Dashboard → Authentication → Users | The first password was set once and should be replaced with your own. |
+| Add your first revenue transaction | `/admin/login.html` → Finance | Until then every financial figure honestly reads `Rp0`. |
 
 ---
 
@@ -189,12 +191,23 @@ Find both at **Supabase Dashboard → Project Settings → API**.
 
    | Order | File | What it does |
    | --- | --- | --- |
-   | 1 | `supabase/migrations/001_initial_schema.sql` | All 12 tables, enums, indexes, RLS policies, the `is_admin()` helper, the `refresh_public_metrics()` trigger, Realtime publication, and the default playlists. |
+   | 1 | `supabase/migrations/001_initial_schema.sql` | All 12 tables, enums, indexes, RLS policies, the table privileges, the `is_admin()` helper, the `refresh_public_metrics()` trigger, Realtime publication, and the default playlists. |
    | 2 | `supabase/migrations/002_admin_setup.sql` | Grants `is_admin` to your account (edit the email first) and auto-creates a profile row for every new auth user. |
    | 3 | `supabase/migrations/003_storage.sql` | Creates the four storage buckets and their policies. |
    | 4 | `supabase/migrations/004_seed_projects.sql` | Imports your real projects from the old site so the vault is populated immediately. |
+   | 5 | `supabase/migrations/005_seed_experience.sql` | Imports the real experience entries so the Control Room shows them. |
 
 4. Migrations are idempotent — re-running them is safe.
+
+> **Or run them from a terminal** (needs a Supabase personal access token from
+> <https://supabase.com/dashboard/account/tokens>):
+>
+> ```bash
+> SUPABASE_ACCESS_TOKEN=sbp_... SUPABASE_PROJECT_REF=yhvrcgscnttzwbnmijla \
+>   node supabase/run-migrations.mjs
+> ```
+>
+> The token is read from the environment only — it is never written to a file.
 
 > **Or use the CLI** (if you have it installed):
 > ```bash
@@ -205,7 +218,12 @@ Find both at **Supabase Dashboard → Project Settings → API**.
 
 ---
 
-## 7. Creating your first admin account
+## 7. The admin account
+
+One account already exists: **naurak688@gmail.com**, confirmed and flagged `is_admin`. Sign in at
+**https://k4yyy7.github.io/portfolio_kayy/admin/login.html**.
+
+To create another one:
 
 1. In Supabase Dashboard go to **Authentication → Users → Add user**.
 2. Enter your email and a password. Tick **Auto Confirm User**.
@@ -214,9 +232,9 @@ Find both at **Supabase Dashboard → Project Settings → API**.
    ```sql
    select id, email, is_admin from public.profiles where is_admin = true;
    ```
-5. Visit **`/admin/login.html`** (e.g. `https://your-domain.com/admin/login.html`) and sign in.
+5. Visit **`/admin/login.html`** and sign in.
 
-The `is_admin` flag can only be granted by SQL in the dashboard — the website can never set it. **There is no admin link anywhere in the public site**; the Control Room is reachable only by direct URL.
+The `is_admin` flag can only be granted by SQL — the website can never set it. **There is no admin link anywhere in the public site**; the Control Room is reachable only by direct URL.
 
 ---
 
