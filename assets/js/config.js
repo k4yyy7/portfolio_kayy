@@ -1,5 +1,5 @@
 /* ============================================================
-   THE BLACK ARCHIVE — config.js
+   KAYY.DEV — config.js
    Central configuration. Edit the two Supabase values below,
    then run the SQL migrations in /supabase/migrations.
    Leave them EMPTY to run in local (offline) mode.
@@ -23,7 +23,9 @@ window.ARCHIVE_CONFIG = {
   financePublic: true,
 
   /* Site */
-  siteName: 'The Black Archive',
-  siteTagline: 'A Digital Record of Ambition.',
+  siteName: 'KAYY.DEV',
+  siteTagline: 'Inside My Workspace.',
+  brand: 'KAYY.DEV',
+  business: 'CODE CODER KAYY',
   author: 'Naura Khairun Nisa',
 };

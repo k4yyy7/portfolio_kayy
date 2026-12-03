@@ -66,14 +66,31 @@
     if (window.gsap && window.ScrollTrigger) {
       gsap.registerPlugin(ScrollTrigger);
     }
+  }
 
-    // Hero parallax (GSAP, as in the previous build)
-    if (window.gsap && window.ScrollTrigger && !reduceMotion && window.innerWidth > 920) {
-      gsap.to('.hero__inner', {
-        y: -40,
-        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1.4 },
-      });
-    }
+  /* ==========================================================
+     HERO CODE BLOCK — a small, honest snapshot of the work
+     ========================================================== */
+  function initHeroCode() {
+    var box = $('heroCode');
+    if (!box) return;
+
+    var lines = [
+      '<span class="cb__k">const</span> <span class="cb__f">kayy</span> <span class="cb__p">=</span> <span class="cb__p">{</span>',
+      '  <span class="cb__f">name</span><span class="cb__p">:</span> <span class="cb__s">\'Naura Khairun Nisa\'</span><span class="cb__p">,</span>',
+      '  <span class="cb__f">role</span><span class="cb__p">:</span> <span class="cb__s">\'Full-Stack Developer\'</span><span class="cb__p">,</span>',
+      '  <span class="cb__f">stack</span><span class="cb__p">:</span> <span class="cb__p">[</span><span class="cb__s">\'JS\'</span><span class="cb__p">,</span> <span class="cb__s">\'Laravel\'</span><span class="cb__p">,</span> <span class="cb__s">\'Flutter\'</span><span class="cb__p">],</span>',
+      '  <span class="cb__f">building</span><span class="cb__p">:</span> <span class="cb__s">\'products that ship\'</span><span class="cb__p">,</span>',
+      '<span class="cb__p">};</span>',
+      '<span class="cb__c">// welcome to my workspace</span>',
+    ];
+
+    box.innerHTML = lines.map(function (l) {
+      return '<span class="cb__line"><span class="cb__inner">' + l + '</span></span>';
+    }).join('');
+
+    if (reduceMotion) { box.classList.add('is-typed'); return; }
+    setTimeout(function () { box.classList.add('is-typed'); }, 2200);
   }
 
   /* ==========================================================
@@ -126,7 +143,7 @@
     var wrap = $('aboutTimeline');
     if (!wrap) return;
     if (!list || !list.length) return;
-    wrap.innerHTML = list.slice(0, 2).map(function (e) {
+    wrap.innerHTML = list.map(function (e) {
       return '<div class="tl">' +
         '<div class="tl__year">' + esc(e.year) + '</div>' +
         '<div>' +
@@ -253,8 +270,17 @@
     });
     settingsPromise.then(function (s) {
       var goal = $('heroTarget');
-      if (goal && s.financial_target) goal.textContent = window.ArchiveFinance ? window.ArchiveFinance.format(s.financial_target) : s.financial_target;
+      if (goal && s.financial_target) {
+        var exact = window.ArchiveFinance ? window.ArchiveFinance.format(s.financial_target) : s.financial_target;
+        // The hero cell is narrow, so it shows the short form and keeps the
+        // exact figure in the tooltip.
+        goal.textContent = window.ArchiveFinance && window.ArchiveFinance.formatShort
+          ? window.ArchiveFinance.formatShort(s.financial_target)
+          : exact;
+        goal.title = exact;
+      }
     });
+    initHeroCode();
     initContact();
 
     // Kick off the visible modules

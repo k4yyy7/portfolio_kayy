@@ -117,12 +117,18 @@
   }
 
   function renderPlaylists() {
-    if (!els.playlists) return;
-    els.playlists.innerHTML = state.playlists.map(function (p, i) {
+    renderPlaylistList(els.playlists);
+    // The Coding Radio pane shows the same playlists as the mini player.
+    renderPlaylistList($('radioPanePlaylists'));
+  }
+
+  function renderPlaylistList(container) {
+    if (!container) return;
+    container.innerHTML = state.playlists.map(function (p, i) {
       return '<button class="' + (i === state.playlist ? 'is-active' : '') + '" data-i="' + i + '">' +
         esc(p.name) + ' <span style="opacity:.5">' + (p.tracks ? p.tracks.length : 0) + '</span></button>';
     }).join('');
-    els.playlists.querySelectorAll('button').forEach(function (b) {
+    container.querySelectorAll('button').forEach(function (b) {
       b.addEventListener('click', function () {
         selectPlaylist(parseInt(b.getAttribute('data-i'), 10));
       });
@@ -130,20 +136,25 @@
   }
 
   function renderQueue() {
-    if (!els.queue) return;
+    renderQueueList(els.queue);
+    renderQueueList($('radioPaneQueue'));
+  }
+
+  function renderQueueList(container) {
+    if (!container) return;
     var tracks = flatten();
     if (!tracks.length) {
-      els.queue.innerHTML = '<div class="palette__empty">No tracks in this playlist yet.</div>';
+      container.innerHTML = '<div class="palette__empty">No tracks in this playlist yet.</div>';
       return;
     }
-    els.queue.innerHTML = tracks.map(function (t, i) {
+    container.innerHTML = tracks.map(function (t, i) {
       return '<button class="radio__qitem' + (i === state.index ? ' is-current' : '') + '" data-i="' + i + '">' +
         '<span class="radio__qnum">' + String(i + 1).padStart(2, '0') + '</span>' +
         '<span class="radio__qtitle">' + esc(t.title) + '</span>' +
         '<span class="radio__qartist">' + esc(t.artist || '') + '</span>' +
         '</button>';
     }).join('');
-    els.queue.querySelectorAll('.radio__qitem').forEach(function (b) {
+    container.querySelectorAll('.radio__qitem').forEach(function (b) {
       b.addEventListener('click', function () {
         playIndex(parseInt(b.getAttribute('data-i'), 10));
       });
@@ -346,7 +357,10 @@
   /* The player is pinned to the bottom of the viewport, so on a long page it
      would sit on top of whatever is being read. It therefore slides out of
      the way while the reader scrolls down and returns the moment they scroll
-     back up or reach for it. */
+     back up or reach for it.
+
+     The workspace scrolls inside a pane rather than on the window, so the
+     delta is measured on whichever element actually scrolled. */
   var dock = { y: 0, on: false };
 
   function setDocked(on) {
@@ -355,9 +369,15 @@
     els.root.classList.toggle('is-docked', on);
   }
 
+  function scrollY() {
+    var pane = document.querySelector('.pane.is-active');
+    if (pane) return pane.scrollTop;
+    return window.scrollY || window.pageYOffset || 0;
+  }
+
   function onScroll() {
     if (!els.root || !els.root.classList.contains('is-visible')) return;
-    var y = window.scrollY || window.pageYOffset || 0;
+    var y = scrollY();
     var delta = y - dock.y;
     dock.y = y;
     if (Math.abs(delta) < 6) return;
@@ -369,8 +389,10 @@
 
   function watchDock() {
     if (!els.root) return;
-    dock.y = window.scrollY || window.pageYOffset || 0;
-    window.addEventListener('scroll', onScroll, { passive: true });
+    dock.y = scrollY();
+    // Scroll events do not bubble, so the listener is attached on the
+    // document in its capture phase to catch every scrolling pane.
+    document.addEventListener('scroll', onScroll, { passive: true, capture: true });
     els.root.addEventListener('mouseenter', function () { setDocked(false); });
     els.root.addEventListener('click', function () { if (dock.on) setDocked(false); });
     document.addEventListener('mousemove', function (e) {

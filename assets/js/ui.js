@@ -88,94 +88,62 @@
     if (!spot) return;
     if (window.matchMedia('(hover: none), (pointer: coarse)').matches) return;
     document.addEventListener('mousemove', function (e) {
-      spot.style.setProperty('--mx', e.clientX + 'px');
-      spot.style.setProperty('--my', e.clientY + 'px');
+      // The spotlight lives inside a scrolling pane, so the pointer position
+      // is measured against the element itself rather than the viewport.
+      var r = spot.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      spot.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+      spot.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
     }, { passive: true });
   }
 
-  /* ---------------- NAV ---------------- */
-  function initNav() {
-    var nav = document.getElementById('nav');
-    if (!nav) return;
-    var toTop = document.getElementById('toTop');
-    var progress = document.getElementById('scrollProgress');
-
-    var ticking = false;
-    function onScroll() {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(function () {
-        var y = window.scrollY;
-        nav.classList.toggle('is-scrolled', y > 30);
-        if (toTop) toTop.classList.toggle('is-show', y > 600);
-        if (progress) {
-          var h = document.documentElement.scrollHeight - window.innerHeight;
-          progress.style.transform = 'scaleX(' + (h > 0 ? Math.min(y / h, 1) : 0) + ')';
-        }
-        ticking = false;
-      });
-    }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-
-    if (toTop) {
-      toTop.addEventListener('click', function () {
-        window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
-      });
-    }
-
-    // Mobile drawer
-    var burger = document.getElementById('burger');
-    var drawer = document.getElementById('drawer');
-    if (burger && drawer) {
-      burger.addEventListener('click', function () {
-        var open = nav.classList.toggle('is-open');
-        burger.setAttribute('aria-expanded', open ? 'true' : 'false');
-        document.body.style.overflow = open ? 'hidden' : '';
-      });
-      drawer.addEventListener('click', function (e) {
-        if (e.target.closest('a')) {
-          nav.classList.remove('is-open');
-          burger.setAttribute('aria-expanded', 'false');
-          document.body.style.overflow = '';
-        }
-      });
-    }
-
-    // Smooth anchor scroll
-    document.querySelectorAll('a[href^="#"]').forEach(function (a) {
-      a.addEventListener('click', function (e) {
-        var id = this.getAttribute('href');
-        if (!id || id === '#') return;
-        var t = document.querySelector(id);
-        if (!t) return;
-        e.preventDefault();
-        var off = 60;
-        var y = t.getBoundingClientRect().top + window.scrollY - off;
-        window.scrollTo({ top: y, behavior: reduceMotion ? 'auto' : 'smooth' });
-        history.replaceState(null, '', id);
-      });
-    });
-  }
-
   /* ---------------- REVEAL ON SCROLL ---------------- */
-  function initReveal() {
-    var els = document.querySelectorAll('[data-reveal]');
+  var revealObserver = null;
+
+  function initReveal(root) {
+    var scope = root || document;
+    var els = scope.querySelectorAll('[data-reveal]');
     if (!els.length) return;
     if (reduceMotion || !('IntersectionObserver' in window)) {
       els.forEach(function (el) { el.classList.add('is-visible'); });
       return;
     }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) {
-          var d = parseInt(en.target.getAttribute('data-reveal-delay') || '0', 10);
-          setTimeout(function () { en.target.classList.add('is-visible'); }, d);
-          io.unobserve(en.target);
+    if (!revealObserver) {
+      revealObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            var d = parseInt(en.target.getAttribute('data-reveal-delay') || '0', 10);
+            setTimeout(function () { en.target.classList.add('is-visible'); }, d);
+            revealObserver.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    }
+    els.forEach(function (el) {
+      if (!el.classList.contains('is-visible')) revealObserver.observe(el);
+    });
+  }
+
+  /* ---------------- NAV ---------------- */
+  /* The old single-scroll navigation is gone: the workspace shell owns
+     the explorer, the tabs and the pane scrolling. Only the in-page
+     anchor handling is kept, and it now opens a file instead of
+     scrolling the window. */
+  function initAnchors() {
+    document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        var id = this.getAttribute('href');
+        if (!id || id === '#') return;
+        var target = document.querySelector(id);
+        if (!target) return;
+        e.preventDefault();
+        var file = target.getAttribute('data-file');
+        if (file && window.ArchiveWorkspace) window.ArchiveWorkspace.openFile(file);
+        else if (target.scrollIntoView) {
+          target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-    els.forEach(function (el) { io.observe(el); });
+    });
   }
 
   /* ---------------- TOASTS ---------------- */
@@ -195,7 +163,7 @@
 
   /* ---------------- CLOCK ---------------- */
   function initClock() {
-    var el = document.getElementById('clock');
+    var el = document.getElementById('statusClock');
     if (!el) return;
     function tick() {
       var d = new Date();
@@ -206,6 +174,27 @@
     }
     tick();
     setInterval(tick, 1000);
+  }
+
+  /* ---------------- CONNECTION STATE ---------------- */
+  function initConn() {
+    var status = document.getElementById('connStatus');
+    var dot = document.getElementById('statusDot');
+    var label = document.getElementById('statusConn');
+    if (!status && !label) return;
+
+    function set(connected) {
+      if (status) {
+        status.classList.toggle('is-online', connected);
+        var txt = status.querySelector('span');
+        if (txt) txt.textContent = connected ? 'live' : 'local';
+      }
+      if (dot) dot.classList.toggle('is-online', connected);
+      if (label) label.textContent = connected ? 'Supabase live' : 'Local mode';
+    }
+
+    set(D.isConnected());
+    D.on('ready', function () { set(true); });
   }
 
   /* ---------------- COPY EMAIL ---------------- */
@@ -250,27 +239,30 @@
     var list = palette.querySelector('.palette__list');
 
     var commands = [
-      { label: 'Go to Home', icon: 'home', action: function () { go('#home'); } },
-      { label: 'Go to About', icon: 'user', action: function () { go('#about'); } },
-      { label: 'Go to Project Vault', icon: 'folder', action: function () { go('#projects'); } },
-      { label: 'Go to Money Archive', icon: 'trending-up', action: function () { go('#money'); } },
-      { label: 'Go to Obsession Room', icon: 'flame', action: function () { go('#obsession'); } },
-      { label: "Go to Builder's Log", icon: 'book-open', action: function () { go('#logs'); } },
-      { label: 'Go to Skills', icon: 'layers', action: function () { go('#skills'); } },
-      { label: 'Go to Contact', icon: 'mail', action: function () { go('#contact'); } },
+      { label: 'Open welcome.md', icon: 'home', action: function () { close(); openFile('welcome.md'); } },
+      { label: 'Open about.js', icon: 'user', action: function () { close(); openFile('about.js'); } },
+      { label: 'Open experience.js', icon: 'briefcase', action: function () { close(); openFile('experience.js'); } },
+      { label: 'Open the Project Vault', icon: 'folder', action: function () { close(); openFile('projects/client-projects.js'); } },
+      { label: 'Open business.js', icon: 'trending-up', action: function () { close(); openFile('business.js'); } },
+      { label: 'Open my-team.js', icon: 'users', action: function () { close(); openFile('my-team.js'); } },
+      { label: 'Open skills.json', icon: 'layers', action: function () { close(); openFile('skills.json'); } },
+      { label: 'Open mindset.js', icon: 'flame', action: function () { close(); openFile('mindset.js'); } },
+      { label: "Open journal.js", icon: 'book-open', action: function () { close(); openFile('journal.js'); } },
+      { label: 'Open contact.js', icon: 'mail', action: function () { close(); openFile('contact.js'); } },
+      { label: 'Open settings.json', icon: 'settings', action: function () { close(); openFile('settings.json'); } },
+      { label: 'Open the Coding Radio', icon: 'music', action: function () { close(); openFile('music/coding-radio.js'); } },
       { label: 'Open Terminal', icon: 'terminal', kbd: '`', action: function () { close(); openTerminal(); } },
-      { label: 'Toggle Coding Radio', icon: 'music', action: function () { close(); window.ArchiveRadio && window.ArchiveRadio.toggleExpand(); } },
+      { label: 'Toggle bottom panel', icon: 'panel-bottom', kbd: 'Ctrl J', action: function () { close(); if (window.ArchiveWorkspace) window.ArchiveWorkspace.togglePanel(); } },
+      { label: 'Toggle explorer', icon: 'panel-left', kbd: 'Ctrl B', action: function () { close(); if (window.ArchiveWorkspace) window.ArchiveWorkspace.toggleExplorer(); } },
+      { label: 'Start Auto Explore', icon: 'compass', action: function () { close(); if (window.ArchiveAutoExplore) window.ArchiveAutoExplore.start(); } },
+      { label: 'Toggle Coding Radio', icon: 'disc-3', action: function () { close(); window.ArchiveRadio && window.ArchiveRadio.toggleExpand(); } },
       { label: 'Open Business Card', icon: 'credit-card', action: function () { close(); window.ArchiveBizCard && window.ArchiveBizCard.open(); } },
       { label: 'Copy email address', icon: 'clipboard', action: function () { close(); copyEmail(); } },
       { label: 'GitHub Profile', icon: 'github', action: function () { close(); window.open('https://github.com/k4yyy7', '_blank', 'noopener'); } },
     ];
 
-    function go(sel) {
-      close();
-      var t = document.querySelector(sel);
-      if (!t) return;
-      var y = t.getBoundingClientRect().top + window.scrollY - 60;
-      window.scrollTo({ top: y, behavior: reduceMotion ? 'auto' : 'smooth' });
+    function openFile(path) {
+      if (window.ArchiveWorkspace) window.ArchiveWorkspace.openFile(path);
     }
 
     var sel = 0;
@@ -363,9 +355,10 @@
     initLoader();
     initCursor();
     initSpotlight();
-    initNav();
+    initAnchors();
     initReveal();
     initClock();
+    initConn();
     initCopy();
     initPalette();
   }

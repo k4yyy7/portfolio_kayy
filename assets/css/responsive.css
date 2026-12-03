@@ -1,0 +1,208 @@
+/* ============================================================
+   KAYY.DEV — responsive.css
+   The workspace has to work at every width, so the shell is
+   re-composed rather than simply shrunk.
+   ============================================================ */
+
+/* ============================================================
+   RADIO + FLOATING UI (anchored to the status bar)
+   ============================================================ */
+/* The player and the floating buttons float above the status bar, and above
+   the bottom panel whenever it is open. */
+.radio { bottom: calc(var(--statusbar-h) + var(--panel-h, 0px) + 10px); }
+body.has-radio { padding-bottom: 0; }
+body.has-radio .to-top,
+body.has-radio .bizcard-fab { bottom: calc(var(--radio-h, 0px) + var(--statusbar-h) + var(--panel-h, 0px) + 34px); }
+.to-top, .bizcard-fab { z-index: 170; }
+.to-top, .bizcard-fab { bottom: calc(var(--statusbar-h) + var(--panel-h, 0px) + 16px); }
+
+/* The player floats over the editor, so each pane keeps its last row of
+   content clear of it instead of hiding it behind the player. */
+body.has-radio .pane { padding-bottom: calc(var(--radio-h, 0px) + 1.6rem); }
+body.has-radio .pane--hero { padding-bottom: calc(var(--radio-h, 0px) + 1rem); }
+
+/* ============================================================
+   ≥1200 — the full shell (default styles already cover this)
+   ============================================================ */
+
+/* ============================================================
+   ≤1199 — tighter sidebar, smaller chrome
+   ============================================================ */
+@media (max-width: 1199px) {
+  :root { --explorer-w: 220px; --gutter: 4vw; }
+
+  /* One column: two columns squeeze the call-to-action into a narrow strip
+     that ends up underneath the floating player. */
+  .welcome {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 2rem;
+  }
+  .titlebar__palette span { display: none; }
+}
+
+/* ============================================================
+   ≤1023 — the explorer becomes an overlay drawer
+   ============================================================ */
+@media (max-width: 1023px) {
+  .workbench { position: relative; }
+
+  .explorer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 320;
+    width: min(280px, 82vw);
+    transform: translateX(-101%);
+    box-shadow: 24px 0 60px rgba(1, 4, 9, 0.6);
+    background: var(--bg-2);
+  }
+  .explorer.is-open { transform: none; }
+  .explorer__scrim {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 310;
+    background: rgba(1, 4, 9, 0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s var(--ease);
+  }
+  .explorer__scrim.is-open { opacity: 1; pointer-events: auto; }
+
+  .statusbar { gap: 0.8rem; }
+  .statusbar__item:nth-child(4) { display: none; }
+}
+
+/* ============================================================
+   ≤767 — the mobile workspace
+   ============================================================ */
+@media (max-width: 767px) {
+  :root { --gutter: 5vw; --titlebar-h: 44px; --tabbar-h: 42px; }
+
+  .workbench {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  /* The activity bar becomes a horizontal strip above the tabs. */
+  .activity {
+    grid-row: 1;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 0.25rem 0.4rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  .activity::-webkit-scrollbar { height: 0; }
+  .activity__btn { width: 44px; height: 38px; flex-shrink: 0; }
+  .activity__btn.is-active::before {
+    left: 0; right: 0; top: auto; bottom: 0;
+    width: auto; height: 2px;
+  }
+  .activity__btn::after { display: none; }
+  .activity__spacer { display: none; }
+
+  .editor { grid-row: 2; }
+
+  .titlebar { gap: 0.5rem; }
+  .titlebar__workspace, .titlebar__win { display: none; }
+  .titlebar__center { justify-content: flex-end; }
+  .titlebar__palette kbd { display: none; }
+  .titlebar__right { gap: 0.5rem; }
+
+  .pane { padding-block: 1.6rem; }
+  .pane--hero { padding-block: 0; }
+
+  .welcome {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 1.2rem var(--gutter) 1.4rem;
+  }
+  .welcome__title { max-width: none; font-size: clamp(1.9rem, 8.6vw, 2.4rem); margin-bottom: 0.6rem; }
+  .welcome__eyebrow { margin-bottom: 0.7rem; }
+  .welcome__role { margin-bottom: 0.7rem; }
+  .welcome__desc { font-size: 0.84rem; line-height: 1.6; margin-bottom: 1rem; }
+  .welcome__cta { gap: 0.55rem; margin-bottom: 1rem; }
+  .welcome__cta .btn { flex: 1 1 auto; justify-content: center; padding: 0.72rem 0.85rem; font-size: 0.62rem; }
+  /* One compact row, so the strip clears the floating player. */
+  .welcome__stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hero__stat { padding: 0.6rem 0.55rem; }
+  .hero__stat dt { font-size: 0.48rem; letter-spacing: 0.1em; }
+  .hero__stat dd { font-size: 0.88rem; }
+
+  .idcard { width: calc(100% - 2rem); }
+  .codeblock { font-size: 0.66rem; }
+
+  .pane__head { gap: 0.6rem; }
+  .pane__hint { display: none; }
+
+  .panel { max-height: 62vh; }
+  .panel__body { height: 210px; }
+  .panel__tab { padding-inline: 0.6rem; }
+  .panel__actions { padding-right: 0; }
+
+  .statusbar { gap: 0.7rem; font-size: 0.58rem; }
+  .statusbar__item:nth-child(2),
+  .statusbar__item:nth-child(4),
+  .statusbar__item:nth-child(5) { display: none; }
+
+  .radio { width: calc(100vw - 16px); left: 8px; transform: translateY(140%); }
+  .radio.is-visible { transform: translateY(0); }
+  .radio.is-docked { transform: translateY(calc(100% + 4px)); }
+  /* A compact bar on a phone: art, track and playback only, so it covers
+     as little of the pane as possible. */
+  .radio__wave,
+  .radio__vol,
+  .radio__time,
+  .radio__btn--shuffle,
+  .radio__btn--repeat { display: none; }
+  .radio__main { padding: 0.5rem 0.65rem; gap: 0.65rem; }
+  .radio__art { width: 34px; height: 34px; }
+  /* The floating buttons shrink and sit closer to the player so they never
+     cover the content above it. */
+  .bizcard-fab, .to-top { width: 38px; height: 38px; }
+  .bizcard-fab { left: 12px; }
+  .bizcard-fab svg, .to-top svg { width: 15px; height: 15px; }
+  body.has-radio .to-top,
+  body.has-radio .bizcard-fab { bottom: calc(var(--radio-h, 0px) + var(--statusbar-h) + var(--panel-h, 0px) + 12px); }
+
+  .autopilot { right: 12px; bottom: calc(var(--statusbar-h) + var(--panel-h, 0px) + var(--radio-h, 0px) + 12px); }
+  .autopilot__track { width: 60px; }
+}
+
+/* ============================================================
+   SHORT SCREENS — a laptop at 720p leaves little room above the
+   floating player, so the hero tightens instead of hiding behind it.
+   ============================================================ */
+@media (min-width: 1200px) and (max-height: 820px) {
+  .welcome { padding-block: 1.4rem; }
+  .welcome__title { font-size: clamp(2rem, 3.4vw, 3rem); }
+  .hero__meta { margin-bottom: 1rem; }
+  .welcome__role { margin-bottom: 0.9rem; }
+  .welcome__desc { font-size: 0.88rem; line-height: 1.6; margin-bottom: 1.1rem; }
+  .hero__cta { margin-bottom: 1.2rem; }
+  .hero__stat { padding: 0.7rem 0.8rem; }
+}
+
+/* ============================================================
+   ≤379 — small phones
+   ============================================================ */
+@media (max-width: 379px) {
+  :root { --gutter: 4.5vw; }
+  .titlebar__logo { font-size: 0.76rem; }
+  .activity__btn { width: 40px; }
+  .welcome__stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hero__stat { padding: 0.5rem 0.4rem; }
+  .hero__stat dd { font-size: 0.8rem; }
+  .idcard__photo { width: 68px; height: 68px; }
+  .panel__body { height: 180px; }
+  .panel__tab { padding-inline: 0.4rem; font-size: 0.56rem; letter-spacing: 0.06em; }
+  .statusbar { font-size: 0.55rem; gap: 0.5rem; }
+  .radio__main { padding: 0.55rem 0.6rem; }
+}

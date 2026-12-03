@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# Private control room — reachable only by direct URL.
+Disallow: /admin/
+Disallow: /admin/login.html

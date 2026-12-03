@@ -16,7 +16,12 @@
     var lines = Array.prototype.slice.call(room.querySelectorAll('.obsession__line'));
     var progress = room.querySelector('.obsession__progress span');
 
-    /* ---- Active line follows the viewport centre ---- */
+    /* The room is a pane now, so it scrolls on its own instead of the
+       window doing it. Both the active line and the progress bar are
+       measured against that container. */
+    var scroller = room;
+
+    /* ---- Active line follows the pane centre ---- */
     if ('IntersectionObserver' in window && lines.length) {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {
@@ -25,7 +30,7 @@
             en.target.classList.add('is-active');
           }
         });
-      }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+      }, { root: scroller, rootMargin: '-45% 0px -45% 0px', threshold: 0 });
       lines.forEach(function (l) { io.observe(l); });
     } else {
       lines.forEach(function (l, i) { if (i === 0) l.classList.add('is-active'); });
@@ -37,15 +42,13 @@
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(function () {
-        var r = room.getBoundingClientRect();
-        var vh = window.innerHeight;
-        var total = r.height - vh;
-        var scrolled = Math.min(Math.max(-r.top, 0), Math.max(total, 1));
+        var total = scroller.scrollHeight - scroller.clientHeight;
+        var scrolled = Math.min(Math.max(scroller.scrollTop, 0), Math.max(total, 1));
         if (progress) progress.style.width = (total > 0 ? (scrolled / total) * 100 : 0) + '%';
         ticking = false;
       });
     }
-    window.addEventListener('scroll', onScroll, { passive: true });
+    scroller.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
     /* ---- Live milestone counter (real goal progress) ---- */

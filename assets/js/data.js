@@ -411,6 +411,39 @@
       { name: 'Photography', desc: 'Capturing street moments and nature scenes', icon: 'camera' },
     ],
 
+    /* The AI tools I actually work with. These are assistants I drive —
+       no autonomous agents, no partnerships, just the tools in my corner. */
+    aiSquad: [
+      {
+        name: 'Claude',
+        role: 'Code Architect',
+        icon: 'brain',
+        desc: 'Long-context reading of my own codebases, architecture trade-offs, and the hard bugs that take hours to trace.',
+        detail: 'Used for design reviews, refactoring plans, and explaining code I did not write yesterday.',
+      },
+      {
+        name: 'ChatGPT',
+        role: 'Creative Strategist',
+        icon: 'sparkles',
+        desc: 'Naming, product copy, and turning a rough idea into something a client can picture.',
+        detail: 'Used for positioning, copy drafts, and the boring 80% of writing that still has to ship.',
+      },
+      {
+        name: 'BlackBox AI',
+        role: 'Coding Assistant',
+        icon: 'square-terminal',
+        desc: 'Fast inline completions and small snippets while I am in the middle of writing a file.',
+        detail: 'Used for boilerplate, small utilities, and quick syntax questions.',
+      },
+      {
+        name: 'Antigravity',
+        role: 'Development Workspace',
+        icon: 'rocket',
+        desc: 'An agent-style workspace where a task can run while I keep the overall direction.',
+        detail: 'Used for bounded, well-specified chores — never for the final call.',
+      },
+    ],
+
     /* Playlists seed from the two real MP3 files in the repo.
        'src' is a repo-relative path — the audio resolves from
        the site root, so it keeps working after deployment. */

@@ -1,24 +1,34 @@
 /* ============================================================
-   THE BLACK ARCHIVE — theme.css
+   KAYY.DEV — theme.css
    Design tokens, reset, typography, primitives
    ============================================================ */
 
 :root {
-  /* Surfaces */
-  --bg:            #050505;
-  --bg-2:          #101010;
-  --surface:       #171717;
-  --surface-2:     #1c1c1c;
-  --border:        rgba(255, 255, 255, 0.10);
-  --border-soft:   rgba(255, 255, 255, 0.06);
-  --border-strong: rgba(255, 255, 255, 0.22);
+  /* Surfaces — IDE dark palette */
+  --bg:            #0D1117;
+  --bg-2:          #090C10;
+  --surface:       #161B22;
+  --surface-2:     #1C2128;
+  --surface-3:     #21262D;
+  --border:        #30363D;
+  --border-soft:   rgba(240, 246, 252, 0.08);
+  --border-strong: #484F58;
 
   /* Ink */
-  --text:          #F5F5F5;
-  --text-2:        #A1A1A1;
-  --muted:         #666666;
+  --text:          #F0F6FC;
+  --text-2:        #8B949E;
+  --muted:         #6E7681;
   --white:         #FFFFFF;
   --black:         #000000;
+
+  /* Syntax accents — used for file types, code labels and active states */
+  --syn-purple:    #C792EA;
+  --syn-blue:      #82AAFF;
+  --syn-green:     #C3E88D;
+  --syn-orange:    #FFCB6B;
+  --syn-cyan:      #89DDFF;
+  --syn-red:       #F07178;
+  --accent:        #58A6FF;
 
   /* Type */
   --font-display: 'Space Grotesk', 'Syne', system-ui, sans-serif;
@@ -29,6 +39,13 @@
   --gutter: 6vw;
   --maxw: 1240px;
   --nav-h: 72px;
+
+  /* Workspace chrome */
+  --titlebar-h: 40px;
+  --activity-w: 52px;
+  --explorer-w: 260px;
+  --tabbar-h: 38px;
+  --statusbar-h: 26px;
 
   /* Motion */
   --ease:      cubic-bezier(0.4, 0, 0.2, 1);
@@ -52,7 +69,7 @@
 html {
   scroll-behavior: smooth;
   overflow-x: hidden;
-  scrollbar-color: #2a2a2a #050505;
+  scrollbar-color: #30363D #0D1117;
 }
 
 body {
@@ -88,22 +105,22 @@ button { cursor: pointer; }
 
 ul, ol { list-style: none; }
 
-::selection { background: var(--white); color: var(--black); }
+::selection { background: rgba(88, 166, 255, 0.32); color: var(--text); }
 
 :focus-visible {
-  outline: 1px solid var(--white);
-  outline-offset: 3px;
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb {
-  background: #262626;
+  background: #30363D;
   border: 3px solid var(--bg);
   border-radius: 10px;
 }
-::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
+::-webkit-scrollbar-thumb:hover { background: #484F58; }
 
 /* ---------- Typography ---------- */
 h1, h2, h3, h4, h5 {
@@ -256,27 +273,29 @@ h1, h2, h3, h4, h5 {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--white);
+  background: var(--accent);
+  opacity: 0;
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 0.45s var(--ease-out);
+  transition: transform 0.45s var(--ease-out), opacity 0.25s var(--ease);
 }
-.btn:hover { color: var(--black); border-color: var(--white); transform: translateY(-2px); }
-.btn:hover::before { transform: scaleX(1); }
+.btn:hover { color: #061018; border-color: var(--accent); transform: translateY(-2px); }
+.btn:hover::before { transform: scaleX(1); opacity: 1; }
 .btn svg, .btn i { width: 14px; height: 14px; flex-shrink: 0; }
 
 .btn--solid {
-  background: var(--white);
-  color: var(--black);
-  border-color: var(--white);
+  background: var(--accent);
+  color: #061018;
+  border-color: var(--accent);
 }
-.btn--solid::before { background: var(--transparent-ink, #000); }
-.btn--solid:hover { color: var(--white); }
-.btn--solid:hover::before { transform: scaleX(1); }
+.btn--solid::before { background: #79B8FF; }
+.btn--solid:hover { color: #061018; }
+.btn--solid:hover::before { transform: scaleX(1); opacity: 1; }
 
 .btn--ghost { border-color: transparent; color: var(--text-2); padding-inline: 0.6rem; }
-.btn--ghost:hover { color: var(--black); }
+.btn--ghost:hover { color: var(--text); border-color: var(--border); }
 .btn--ghost::before { z-index: 0; }
+.btn--ghost:hover::before { transform: scaleX(1); opacity: 0.1; }
 .btn--ghost > * { position: relative; z-index: 1; }
 
 .btn--sm { padding: 0.55rem 1.05rem; font-size: 0.66rem; }
@@ -304,7 +323,7 @@ h1, h2, h3, h4, h5 {
   transition: border-color 0.3s var(--ease), color 0.3s var(--ease);
 }
 .tag:hover { border-color: var(--border-strong); color: var(--text); }
-.tag--solid { color: var(--black); background: var(--white); border-color: var(--white); }
+.tag--solid { color: #061018; background: var(--accent); border-color: var(--accent); }
 
 /* ---------- Surfaces ---------- */
 .panel {

@@ -380,6 +380,7 @@
   window.ArchiveFinance = {
     reload: load,
     format: rp,
+    formatShort: rpShort,
     state: state,
   };
 })();

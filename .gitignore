@@ -2,7 +2,10 @@
 .dbg*.js
 .verify*.js
 .shots.js
+.shots-ws.js
+.measure.js
 .shot-*.png
+.ws-*.png
 
 # Dependencies (the site is static, no build step)
 node_modules/

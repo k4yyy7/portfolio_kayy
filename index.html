@@ -3,9 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#050505">
-<title>Naura Khairun Nisa — The Black Archive</title>
-<meta name="description" content="The Black Archive — a digital record of ambition. Projects, business revenue, and the journey of Naura Khairun Nisa, full-stack developer and digital builder.">
+<meta name="theme-color" content="#0D1117">
+<title>KAYY.DEV — Inside My Workspace</title>
+<meta name="description" content="KAYY.DEV — the workspace of Naura Khairun Nisa, full-stack developer and digital builder. Projects, business revenue, experience, and the tools behind the work.">
+
+<link rel="canonical" href="https://kayy.dev/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KAYY.DEV — Inside My Workspace">
+<meta property="og:description" content="The workspace of Naura Khairun Nisa — full-stack developer and digital builder. Real projects, documented revenue, and the tools behind the work.">
+<meta property="og:url" content="https://kayy.dev/">
+<meta name="twitter:card" content="summary_large_image">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,16 +22,32 @@
 <link rel="stylesheet" href="assets/css/layout.css">
 <link rel="stylesheet" href="assets/css/components.css">
 <link rel="stylesheet" href="assets/css/sections.css">
+<link rel="stylesheet" href="assets/css/workspace.css">
+<link rel="stylesheet" href="assets/css/responsive.css">
 
 <link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23050505'/><text x='16' y='23' font-size='19' font-family='monospace' fill='%23F5F5F5' text-anchor='middle'>N</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230D1117'/><text x='16' y='23' font-size='19' font-family='monospace' fill='%2358A6FF' text-anchor='middle'>K</text></svg>">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Naura Khairun Nisa",
+  "alternateName": "KAYY",
+  "jobTitle": "Full-Stack Developer",
+  "url": "https://kayy.dev/",
+  "email": "mailto:naurak688@gmail.com",
+  "sameAs": ["https://github.com/k4yyy7"],
+  "knowsAbout": ["JavaScript", "Web Development", "Databases", "Supabase"]
+}
+</script>
 </head>
-<body>
+<body class="app">
 
 <!-- ============ LOADER ============ -->
 <div class="loader-screen" id="loader">
   <div class="loader-screen__inner">
-    <div class="loader__label">THE BLACK ARCHIVE</div>
+    <div class="loader__label">KAYY.DEV</div>
     <div class="loader__bar"><span></span></div>
     <div class="loader__pct">000%</div>
   </div>
@@ -38,512 +61,715 @@
 </div>
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-<!-- ============ NAV ============ -->
-<header class="nav" id="nav">
-  <div class="nav__inner">
-    <a href="#home" class="nav__brand">
-      NAURA KHAIRUN NISA
-      <em>Archive</em>
-    </a>
-
-    <nav class="nav__links" aria-label="Primary">
-      <a href="#about">About</a>
-      <a href="#projects">Vault</a>
-      <a href="#money">Money</a>
-      <a href="#obsession">Obsession</a>
-      <a href="#logs">Log</a>
-      <a href="#skills">Skills</a>
-      <a href="#contact">Contact</a>
-    </nav>
-
-    <div class="nav__actions">
-      <span class="nav__clock" id="clock" aria-hidden="true"></span>
-      <button class="term-launch" id="termLauncher" type="button">
-        <i data-lucide="terminal"></i> Terminal
-      </button>
-      <button class="nav__burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false">
-        <span></span>
-      </button>
-    </div>
+<!-- ============ TITLE BAR ============ -->
+<header class="titlebar">
+  <div class="titlebar__left">
+    <span class="titlebar__logo">KAYY<em>.DEV</em></span>
+    <span class="titlebar__sep">/</span>
+    <span class="titlebar__workspace">inside-my-workspace</span>
   </div>
 
-  <div class="nav__drawer" id="drawer">
-    <a href="#about">About <span>01</span></a>
-    <a href="#projects">Project Vault <span>02</span></a>
-    <a href="#money">Money Archive <span>03</span></a>
-    <a href="#obsession">Obsession Room <span>04</span></a>
-    <a href="#logs">Builder's Log <span>05</span></a>
-    <a href="#skills">Skills <span>06</span></a>
-    <a href="#contact">Contact <span>07</span></a>
-    <button class="term-launch" id="termLauncherDrawer" type="button">
-      <i data-lucide="terminal"></i> Open Terminal
+  <div class="titlebar__center">
+    <button class="titlebar__palette" id="paletteHint" type="button" aria-label="Open command palette">
+      <i data-lucide="search"></i>
+      <span>Search files &amp; commands</span>
+      <kbd>Ctrl</kbd><kbd>K</kbd>
     </button>
+  </div>
+
+  <div class="titlebar__right">
+    <span class="titlebar__status" id="connStatus"><i></i><span>offline</span></span>
+    <button class="titlebar__palette" id="termLauncher" type="button" aria-label="Open terminal">
+      <i data-lucide="terminal"></i>
+      <span>Terminal</span>
+    </button>
+    <span class="titlebar__win" aria-hidden="true"><i></i><i></i><i></i></span>
   </div>
 </header>
 
-<!-- ============ HERO ============ -->
-<section class="hero" id="home">
-  <div class="hero__bg" aria-hidden="true"></div>
-  <div class="hero__grid" aria-hidden="true"></div>
-  <div class="hero__spot" aria-hidden="true"></div>
+<!-- ============ WORKBENCH ============ -->
+<div class="workbench">
 
-  <div class="wrap hero__inner">
-    <div class="hero__meta">
-      <span class="live" id="heroAvailability">Open to Internship &amp; Opportunities</span>
-      <span>Naura Khairun Nisa</span>
-      <span>Cikarang, Indonesia</span>
+  <!-- ---------- Activity bar ---------- -->
+  <nav class="activity" id="activity" aria-label="Workspace views">
+    <button class="activity__btn is-active" type="button" data-view="explorer" data-label="Explorer"><i data-lucide="files"></i></button>
+    <button class="activity__btn" type="button" data-view="search" data-label="Search"><i data-lucide="search"></i></button>
+    <button class="activity__btn" type="button" data-view="projects" data-label="Project Vault"><i data-lucide="layers"></i></button>
+    <button class="activity__btn" type="button" data-view="skills" data-label="Skills"><i data-lucide="code-2"></i></button>
+    <button class="activity__btn" type="button" data-view="business" data-label="Business"><i data-lucide="trending-up"></i></button>
+    <button class="activity__btn" type="button" data-view="team" data-label="My AI Squad"><i data-lucide="users"></i></button>
+    <button class="activity__btn" type="button" data-view="radio" data-label="Coding Radio"><i data-lucide="music"></i></button>
+    <span class="activity__spacer"></span>
+    <button class="activity__btn" type="button" data-view="settings" data-label="Settings"><i data-lucide="settings"></i></button>
+  </nav>
+
+  <!-- ---------- Explorer ---------- -->
+  <aside class="explorer" id="explorer" aria-label="File explorer">
+    <div class="explorer__head">
+      <span>Explorer</span>
+      <button class="panel__icon" id="explorerCollapse" type="button" aria-label="Toggle explorer"><i data-lucide="panel-left"></i></button>
     </div>
+    <div class="explorer__tree" id="explorerTree"></div>
+  </aside>
+  <div class="explorer__scrim" id="explorerScrim" hidden></div>
 
-    <h1 class="hero__title">
-      <span class="line"><span id="heroHeadline">BUILDING BEYOND</span></span>
-      <span class="line line--muted"><span class="hero__title-em" id="heroHeadline2">THE EXPECTED.</span></span>
-    </h1>
+  <!-- ---------- Editor ---------- -->
+  <main class="editor">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Open files"></div>
 
-    <p class="hero__role"><span id="heroRole"></span><span class="caret"></span></p>
+    <div class="panes" id="panes">
 
-    <p class="hero__desc">
-      A developer who turns ideas into functional digital products, builds businesses through
-      code, and documents every step of the journey.
-    </p>
+      <!-- ===== WELCOME ===== -->
+      <section class="pane pane--hero is-active" id="home" data-file="welcome.md" role="tabpanel" aria-label="Welcome">
+        <div class="hero__bg" aria-hidden="true"></div>
+        <div class="hero__grid" aria-hidden="true"></div>
+        <div class="hero__spot" aria-hidden="true"></div>
 
-    <div class="hero__cta">
-      <a href="#projects" class="btn btn--solid"><i data-lucide="layers"></i> Explore My Work</a>
-      <a href="#money" class="btn"><i data-lucide="archive"></i> Enter The Archive</a>
-      <a href="#contact" class="btn btn--ghost"><i data-lucide="send"></i> Contact Me</a>
-    </div>
-
-    <dl class="hero__stats">
-      <div class="hero__stat">
-        <dt>Projects</dt>
-        <dd><span id="heroProjectCount">—</span></dd>
-      </div>
-      <div class="hero__stat">
-        <dt>GPA</dt>
-        <dd><span id="heroGpa">3.85</span><small>/ 4.0</small></dd>
-      </div>
-      <div class="hero__stat">
-        <dt>Revenue</dt>
-        <dd><span id="heroRevenue">Rp0</span></dd>
-      </div>
-      <div class="hero__stat">
-        <dt>Target</dt>
-        <dd><span id="heroTarget">Rp100jt</span></dd>
-      </div>
-    </dl>
-  </div>
-
-  <div class="hero__scroll" aria-hidden="true">
-    <span>Scroll</span>
-    <i></i>
-  </div>
-</section>
-
-<!-- ============ ABOUT ============ -->
-<section class="section" id="about">
-  <div class="wrap">
-    <div class="eyebrow" data-reveal><span class="eyebrow__index">01</span> About</div>
-    <h2 class="h-sec" data-reveal>The Person Behind<br><em>The System.</em></h2>
-    <p class="h-sub" data-reveal id="aboutIntro"></p>
-
-    <div class="about__grid">
-      <div data-reveal>
-        <figure class="about__portrait">
-          <img id="aboutPortrait" src="me.jpeg" alt="Naura Khairun Nisa" loading="lazy" decoding="async">
-          <figcaption class="about__portrait-cap">
-            <div>
-              <strong id="aboutName">Naura Khairun Nisa</strong>
-              <span id="aboutLocation">Cikarang, West Java</span>
+        <div class="welcome">
+          <div class="welcome__left">
+            <div class="hero__meta">
+              <span class="live" id="heroAvailability">Open to Internship &amp; Opportunities</span>
+              <span>Naura Khairun Nisa</span>
+              <span>Cikarang, Indonesia</span>
             </div>
-          </figcaption>
-        </figure>
 
-        <div class="about__status">
-          <h4><i data-lucide="activity"></i> Currently</h4>
-          <ul id="aboutStatusList"></ul>
-        </div>
-      </div>
+            <h1 class="hero__title welcome__title">
+              <span class="line"><span id="heroHeadline">BUILDING BEYOND</span></span>
+              <span class="line line--muted"><span class="hero__title-em" id="heroHeadline2">THE EXPECTED.</span></span>
+            </h1>
 
-      <div class="about__body">
-        <div data-reveal>
-          <p id="aboutRole"></p>
-          <p id="aboutCareer"></p>
-        </div>
+            <p class="hero__role welcome__role"><span id="heroRole"></span><span class="caret"></span></p>
 
-        <dl class="about__facts" data-reveal>
-          <div class="about__fact">
-            <dt>GPA</dt>
-            <dd><span id="factGpa">3.85</span><small> / 4.0</small></dd>
-          </div>
-          <div class="about__fact">
-            <dt>Cohort</dt>
-            <dd id="factCohort">2025</dd>
-          </div>
-          <div class="about__fact">
-            <dt>Semester</dt>
-            <dd id="factSemester">Semester 4</dd>
-          </div>
-          <div class="about__fact">
-            <dt>Revenue Goal</dt>
-            <dd id="aboutGoal" style="font-size:1.05rem">Rp100,000,000</dd>
-          </div>
-        </dl>
+            <p class="hero__desc welcome__desc">
+              A developer who turns ideas into functional digital products, builds businesses through
+              code, and documents every step of the journey.
+            </p>
 
-        <div data-reveal>
-          <div class="eyebrow" style="margin-bottom:1rem"><span class="eyebrow__index">Timeline</span> Education &amp; Journey</div>
-          <div class="about__timeline" id="aboutTimeline"></div>
-        </div>
-
-        <div data-reveal>
-          <div class="eyebrow" style="margin-bottom:.8rem"><span class="eyebrow__index">Contact</span> Direct</div>
-          <a href="mailto:naurak688@gmail.com" class="contact-link" style="border-top:1px solid var(--border-soft)">
-            <div class="contact-link__ico"><i data-lucide="mail"></i></div>
-            <div class="contact-link__txt">
-              <strong>Email</strong>
-              <span id="aboutEmail" data-copy="naurak688@gmail.com">naurak688@gmail.com</span>
+            <div class="hero__cta welcome__cta">
+              <button class="btn btn--solid" type="button" data-open-file="projects/client-projects.js"><i data-lucide="layers"></i> Explore My Work</button>
+              <button class="btn" type="button" data-open-file="business.js"><i data-lucide="archive"></i> Enter The Archive</button>
+              <button class="btn btn--ghost" type="button" data-open-file="contact.js"><i data-lucide="send"></i> Contact Me</button>
             </div>
-            <button class="contact-link__arrow" type="button" data-copy="naurak688@gmail.com" aria-label="Copy email">
-              <i data-lucide="copy"></i>
-            </button>
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
 
-<hr class="rule">
+            <dl class="hero__stats welcome__stats">
+              <div class="hero__stat">
+                <dt>Projects</dt>
+                <dd><span id="heroProjectCount">—</span></dd>
+              </div>
+              <div class="hero__stat">
+                <dt>GPA</dt>
+                <dd><span id="heroGpa">3.85</span><small>/ 4.0</small></dd>
+              </div>
+              <div class="hero__stat">
+                <dt>Revenue</dt>
+                <dd><span id="heroRevenue">Rp0</span></dd>
+              </div>
+              <div class="hero__stat">
+                <dt>Target</dt>
+                <dd><span id="heroTarget">Rp100jt</span></dd>
+              </div>
+            </dl>
+          </div>
 
-<!-- ============ PROJECT VAULT ============ -->
-<section class="section" id="projects">
-  <div class="wrap">
-    <div class="eyebrow" data-reveal><span class="eyebrow__index">02</span> Project Vault</div>
-    <h2 class="h-sec" data-reveal>Things I Have <em>Built.</em></h2>
-    <p class="h-sub" data-reveal>
-      Real work from coursework, internship, client engagements, and personal experiments.
-      Every project links straight to its source.
-    </p>
+          <div class="welcome__right">
+            <div class="idcard" id="idCard">
+              <div class="idcard__sheen" aria-hidden="true"></div>
+              <div class="idcard__head">
+                <span>Digital Identity</span>
+                <span class="idcard__id">KAYY-001</span>
+              </div>
+              <div class="idcard__body">
+                <img class="idcard__photo" id="idCardPhoto" src="me.jpeg" alt="Naura Khairun Nisa" loading="lazy" decoding="async">
+                <div>
+                  <div class="idcard__name" id="idCardName">Naura Khairun Nisa</div>
+                  <div class="idcard__role" id="idCardRole">Full-Stack Developer</div>
+                  <div class="idcard__skills" id="idCardSkills"></div>
+                </div>
+              </div>
+              <div class="idcard__qr" aria-hidden="true"></div>
+              <div class="idcard__foot">
+                <span>CODE CODER KAYY</span>
+                <b>VERIFIED</b>
+              </div>
+              <div class="idcard__shadow" id="idCardShadow" aria-hidden="true"></div>
+            </div>
 
-    <div class="vault__bar">
-      <div class="filters" id="vaultFilters" role="tablist" aria-label="Project categories"></div>
-      <div class="vault__tools">
-        <span class="vault__count" id="vaultCount">Loading…</span>
-        <label class="search">
-          <i data-lucide="search"></i>
-          <input id="vaultSearch" type="search" placeholder="Search the vault…" aria-label="Search projects">
-        </label>
-        <select class="select" id="vaultSort" aria-label="Sort projects">
-          <option value="newest">Newest first</option>
-          <option value="oldest">Oldest first</option>
-          <option value="featured">Featured</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="vault__grid" id="vaultGrid"></div>
-  </div>
-</section>
-
-<hr class="rule">
-
-<!-- ============ MONEY ARCHIVE ============ -->
-<section class="section" id="money">
-  <div class="wrap">
-    <div class="eyebrow" data-reveal><span class="eyebrow__index">03</span> The Money Archive</div>
-    <h2 class="h-sec" data-reveal>Revenue, <em>Documented.</em></h2>
-    <p class="h-sub" data-reveal>
-      A live record of freelance and business income. Only completed, paid orders count —
-      pending deposits and unpaid balances are excluded.
-    </p>
-
-    <div class="money__goal" data-reveal>
-      <div class="money__goal-head">
-        <div>
-          <div class="money__goal-label">Goal Progress</div>
-          <div class="money__goal-val" id="mGoalVal">0.00%</div>
-        </div>
-        <div style="text-align:right">
-          <div class="money__goal-label">Target</div>
-          <div class="money__goal-val" id="mGoalTarget" style="font-size:clamp(1.2rem,2.6vw,1.8rem)">Rp100,000,000</div>
-        </div>
-      </div>
-      <div class="money__bar"><div class="money__bar-fill" id="mGoalBar"></div></div>
-      <div class="money__goal-foot">
-        <span id="mGoalRemaining">Rp100,000,000 remaining</span>
-        <span id="mUpdated"></span>
-      </div>
-    </div>
-
-    <div class="metrics" data-reveal>
-      <div class="metric">
-        <div class="metric__label">A · Total Revenue</div>
-        <div class="metric__value" id="mTotal">—</div>
-        <div class="metric__foot">all completed orders</div>
-      </div>
-      <div class="metric">
-        <div class="metric__label">B · Monthly Revenue</div>
-        <div class="metric__value" id="mMonthly">—</div>
-        <div class="metric__foot">current month</div>
-      </div>
-      <div class="metric">
-        <div class="metric__label">C · Total Orders</div>
-        <div class="metric__value" id="mOrders">—</div>
-        <div class="metric__foot">completed &amp; paid</div>
-      </div>
-      <div class="metric">
-        <div class="metric__label">D · Avg Order Value</div>
-        <div class="metric__value" id="mAov">—</div>
-        <div class="metric__foot">per completed order</div>
-      </div>
-    </div>
-
-    <div class="state-note" id="mConnectionNote"><i data-lucide="plug-zap"></i> Connecting…</div>
-
-    <div class="chart-card" data-reveal>
-      <div class="chart-card__head">
-        <div>
-          <div class="chart-card__title">F · Revenue Growth</div>
-          <div class="money__goal-label" style="margin-top:.3rem">Monthly realised revenue</div>
-        </div>
-        <div class="chart-card__filters">
-          <select class="select" id="yearFilter" aria-label="Filter by year"><option value="all">All years</option></select>
-          <select class="select" id="monthFilter" aria-label="Filter by month"><option value="all">All months</option></select>
-        </div>
-      </div>
-      <div class="chart" id="revenueChart"></div>
-    </div>
-
-    <div class="money__cols">
-      <div class="chart-card" style="margin-top:0" data-reveal>
-        <div class="chart-card__head">
-          <div>
-            <div class="chart-card__title">G · Revenue History</div>
-            <div class="money__goal-label" style="margin-top:.3rem">month by month</div>
+            <div class="codeblock" id="heroCode" aria-hidden="true"></div>
           </div>
         </div>
-        <div class="timeline-list" id="revenueHistory"></div>
-      </div>
+      </section>
 
-      <div class="chart-card" style="margin-top:0" data-reveal>
-        <div class="chart-card__head">
-          <div>
-            <div class="chart-card__title">H · Achievement Timeline</div>
-            <div class="money__goal-label" style="margin-top:.3rem">milestones unlocked</div>
-          </div>
-        </div>
-        <div class="timeline-list" id="milestoneList"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ OBSESSION ROOM ============ -->
-<section class="obsession" id="obsession">
-  <div class="obsession__noise" aria-hidden="true"></div>
-  <div class="obsession__scroll">
-
-    <div class="obsession__panel">
-      <p class="obsession__line obsession__line--sm">Some people wait for permission.</p>
-    </div>
-
-    <div class="obsession__panel">
-      <p class="obsession__line obsession__line--outline">I DON'T WANT AN ORDINARY LIFE.</p>
-    </div>
-
-    <div class="obsession__panel">
-      <p class="obsession__line">While they sleep,<br>I build.</p>
-    </div>
-
-    <div class="obsession__panel">
-      <p class="obsession__line">While they doubt,<br>I learn.</p>
-    </div>
-
-    <div class="obsession__panel">
-      <p class="obsession__line">While they wait,<br>I execute.</p>
-    </div>
-
-    <div class="obsession__panel">
-      <p class="obsession__line obsession__line--sm">Comfort is expensive. So is wasted potential.</p>
-    </div>
-
-    <div class="obsession__panel">
-      <p class="obsession__line">I am not chasing attention. I am building something that speaks for itself.</p>
-    </div>
-
-    <div class="obsession__panel">
-      <p class="obsession__line obsession__line--outline">ONE DAY, THE NUMBERS WILL TELL THE STORY.</p>
-    </div>
-
-    <div class="obsession__panel">
-      <div>
-        <p class="obsession__line obsession__line--mono" style="max-width:none">100,000,000 IDR. Not a fantasy. A target.</p>
-        <div class="obsession__counter">
-          <div class="obsession__counter-val" id="obsessionCounter">0.00%</div>
-          <div class="obsession__progress"><span></span></div>
-          <div class="money__goal-label" id="obsessionCounterLabel">OF THE TARGET</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="obsession__panel">
-      <p class="obsession__line obsession__line--outline">THE WORK IS NOT FINISHED.</p>
-    </div>
-
-  </div>
-</section>
-
-<hr class="rule">
-
-<!-- ============ BUILDER'S LOG ============ -->
-<section class="section" id="logs">
-  <div class="wrap">
-    <div class="eyebrow" data-reveal><span class="eyebrow__index">04</span> Builder's Log</div>
-    <h2 class="h-sec" data-reveal>Notes From The <em>Build.</em></h2>
-    <p class="h-sub" data-reveal>
-      New projects, technical experiments, business milestones, and skills picked up along the way.
-    </p>
-    <div class="logs" id="logList"></div>
-  </div>
-</section>
-
-<hr class="rule">
-
-<!-- ============ SKILLS ============ -->
-<section class="section" id="skills">
-  <div class="wrap">
-    <div class="eyebrow" data-reveal><span class="eyebrow__index">05</span> Skills</div>
-    <h2 class="h-sec" data-reveal>The <em>Stack.</em></h2>
-    <p class="h-sub" data-reveal>
-      Technologies I actually use in production and academic work. No invented proficiency scores —
-      just the tools that ship.
-    </p>
-
-    <div class="skills__grid" id="skillGroups"></div>
-
-    <div class="eyebrow" style="margin-top:3.4rem" data-reveal><span class="eyebrow__index">Beyond</span> Coding</div>
-    <div class="hobbies" id="hobbyGrid"></div>
-  </div>
-</section>
-
-<hr class="rule">
-
-<!-- ============ CONTACT ============ -->
-<section class="section" id="contact">
-  <div class="wrap">
-    <div class="eyebrow" data-reveal><span class="eyebrow__index">06</span> Contact</div>
-    <h2 class="h-sec" data-reveal>Let's Build <em>Something.</em></h2>
-    <p class="h-sub" data-reveal>
-      Open to internships, collaborations, freelance work, and interesting projects.
-    </p>
-
-    <div class="contact__grid">
-      <div data-reveal>
-        <div class="contact-links">
-          <a href="mailto:naurak688@gmail.com" class="contact-link">
-            <div class="contact-link__ico"><i data-lucide="mail"></i></div>
-            <div class="contact-link__txt"><strong>Email</strong><span>naurak688@gmail.com</span></div>
-            <span class="contact-link__arrow"><i data-lucide="arrow-up-right"></i></span>
-          </a>
-          <a href="https://github.com/k4yyy7" target="_blank" rel="noopener" class="contact-link">
-            <div class="contact-link__ico"><i data-lucide="github"></i></div>
-            <div class="contact-link__txt"><strong>GitHub</strong><span>github.com/k4yyy7</span></div>
-            <span class="contact-link__arrow"><i data-lucide="arrow-up-right"></i></span>
-          </a>
-          <a href="https://www.linkedin.com/in/naura-khairunnisa-610b77315" target="_blank" rel="noopener" class="contact-link">
-            <div class="contact-link__ico"><i data-lucide="linkedin"></i></div>
-            <div class="contact-link__txt"><strong>LinkedIn</strong><span>naura-khairunnisa</span></div>
-            <span class="contact-link__arrow"><i data-lucide="arrow-up-right"></i></span>
-          </a>
-          <a href="https://www.instagram.com/naura.khrr" target="_blank" rel="noopener" class="contact-link">
-            <div class="contact-link__ico"><i data-lucide="instagram"></i></div>
-            <div class="contact-link__txt"><strong>Instagram</strong><span>@naura.khrr</span></div>
-            <span class="contact-link__arrow"><i data-lucide="arrow-up-right"></i></span>
-          </a>
-          <a href="https://youtube.com/@nhaur6641" target="_blank" rel="noopener" class="contact-link">
-            <div class="contact-link__ico"><i data-lucide="youtube"></i></div>
-            <div class="contact-link__txt"><strong>YouTube</strong><span>@nhaur6641</span></div>
-            <span class="contact-link__arrow"><i data-lucide="arrow-up-right"></i></span>
-          </a>
-        </div>
-
-        <div class="about__status" style="margin-top:1.4rem">
-          <h4><i data-lucide="map-pin"></i> Based In</h4>
-          <ul>
-            <li>Cikarang, West Java — Indonesia</li>
-            <li>Remote friendly across Indonesian time zones</li>
-          </ul>
-        </div>
-      </div>
-
-      <div data-reveal>
-        <form class="contact-form" id="contactForm" action="https://formspree.io/f/xdkgzevn" method="POST">
-          <div class="contact-form__row">
+      <!-- ===== ABOUT ===== -->
+      <section class="pane" id="about" data-file="about.js" role="tabpanel" aria-label="About" hidden>
+        <div class="wrap">
+          <div class="pane__head">
             <div>
-              <label class="field-label" for="cfName">Name</label>
-              <input class="field" id="cfName" type="text" name="name" placeholder="Full Name" required>
+              <div class="eyebrow" data-reveal><span class="eyebrow__index">01</span> About</div>
+              <h2 class="h-sec" data-reveal>The Person Behind<br><em>The System.</em></h2>
+              <p class="h-sub" data-reveal id="aboutIntro"></p>
+            </div>
+            <div class="pane__hint">about.js</div>
+          </div>
+
+          <div class="about__grid">
+            <div data-reveal>
+              <figure class="about__portrait">
+                <img id="aboutPortrait" src="me.jpeg" alt="Naura Khairun Nisa" loading="lazy" decoding="async">
+                <figcaption class="about__portrait-cap">
+                  <div>
+                    <strong id="aboutName">Naura Khairun Nisa</strong>
+                    <span id="aboutLocation">Cikarang, West Java</span>
+                  </div>
+                </figcaption>
+              </figure>
+
+              <div class="about__status">
+                <h4><i data-lucide="activity"></i> Currently</h4>
+                <ul id="aboutStatusList"></ul>
+              </div>
+            </div>
+
+            <div class="about__body">
+              <div data-reveal>
+                <p id="aboutRole"></p>
+                <p id="aboutCareer"></p>
+              </div>
+
+              <dl class="about__facts" data-reveal>
+                <div class="about__fact">
+                  <dt>GPA</dt>
+                  <dd><span id="factGpa">3.85</span><small> / 4.0</small></dd>
+                </div>
+                <div class="about__fact">
+                  <dt>Cohort</dt>
+                  <dd id="factCohort">2025</dd>
+                </div>
+                <div class="about__fact">
+                  <dt>Semester</dt>
+                  <dd id="factSemester">Semester 4</dd>
+                </div>
+                <div class="about__fact">
+                  <dt>Revenue Goal</dt>
+                  <dd id="aboutGoal" style="font-size:1.05rem">Rp100,000,000</dd>
+                </div>
+              </dl>
+
+              <div data-reveal>
+                <div class="eyebrow" style="margin-bottom:1rem"><span class="eyebrow__index">Contact</span> Direct</div>
+                <a href="mailto:naurak688@gmail.com" class="contact-link" style="border-top:1px solid var(--border-soft)">
+                  <div class="contact-link__ico"><i data-lucide="mail"></i></div>
+                  <div class="contact-link__txt">
+                    <strong>Email</strong>
+                    <span id="aboutEmail" data-copy="naurak688@gmail.com">naurak688@gmail.com</span>
+                  </div>
+                  <button class="contact-link__arrow" type="button" data-copy="naurak688@gmail.com" aria-label="Copy email">
+                    <i data-lucide="copy"></i>
+                  </button>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== EXPERIENCE ===== -->
+      <section class="pane" id="experience" data-file="experience.js" role="tabpanel" aria-label="Experience" hidden>
+        <div class="wrap">
+          <div class="pane__head">
+            <div>
+              <div class="eyebrow" data-reveal><span class="eyebrow__index">02</span> Experience</div>
+              <h2 class="h-sec" data-reveal>The <em>Road So Far.</em></h2>
+              <p class="h-sub" data-reveal>Education, internships, and the roles that shaped how I build.</p>
+            </div>
+            <div class="pane__hint">experience.js</div>
+          </div>
+          <div class="about__timeline" id="aboutTimeline" data-reveal></div>
+        </div>
+      </section>
+
+      <!-- ===== PROJECT VAULT ===== -->
+      <section class="pane" id="projects" data-file="projects/client-projects.js" role="tabpanel" aria-label="Project Vault" hidden>
+        <div class="wrap">
+          <div class="pane__head">
+            <div>
+              <div class="eyebrow" data-reveal><span class="eyebrow__index">03</span> Project Vault</div>
+              <h2 class="h-sec" data-reveal>Things I Have <em>Built.</em></h2>
+              <p class="h-sub" data-reveal>
+                Real work from coursework, internship, client engagements, and personal experiments.
+                Every project links straight to its source.
+              </p>
+            </div>
+            <div class="pane__hint">projects/*.js</div>
+          </div>
+
+          <div class="vault__bar">
+            <div class="filters" id="vaultFilters" role="tablist" aria-label="Project categories"></div>
+            <div class="vault__tools">
+              <span class="vault__count" id="vaultCount">Loading…</span>
+              <label class="search">
+                <i data-lucide="search"></i>
+                <input id="vaultSearch" type="search" placeholder="Search the vault…" aria-label="Search projects">
+              </label>
+              <select class="select" id="vaultSort" aria-label="Sort projects">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="featured">Featured</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="vault__grid" id="vaultGrid"></div>
+        </div>
+      </section>
+
+      <!-- ===== MONEY ARCHIVE ===== -->
+      <section class="pane" id="money" data-file="business.js" role="tabpanel" aria-label="Business" hidden>
+        <div class="wrap">
+          <div class="pane__head">
+            <div>
+              <div class="eyebrow" data-reveal><span class="eyebrow__index">04</span> The Money Archive</div>
+              <h2 class="h-sec" data-reveal>Revenue, <em>Documented.</em></h2>
+              <p class="h-sub" data-reveal>
+                A live record of freelance and business income. Only completed, paid orders count —
+                pending deposits and unpaid balances are excluded.
+              </p>
+            </div>
+            <div class="pane__hint">business.js</div>
+          </div>
+
+          <div class="money__goal" data-reveal>
+            <div class="money__goal-head">
+              <div>
+                <div class="money__goal-label">Goal Progress</div>
+                <div class="money__goal-val" id="mGoalVal">0.00%</div>
+              </div>
+              <div style="text-align:right">
+                <div class="money__goal-label">Target</div>
+                <div class="money__goal-val" id="mGoalTarget" style="font-size:clamp(1.2rem,2.6vw,1.8rem)">Rp100,000,000</div>
+              </div>
+            </div>
+            <div class="money__bar"><div class="money__bar-fill" id="mGoalBar"></div></div>
+            <div class="money__goal-foot">
+              <span id="mGoalRemaining">Rp100,000,000 remaining</span>
+              <span id="updated"></span>
+            </div>
+          </div>
+
+          <div class="metrics" data-reveal>
+            <div class="metric">
+              <div class="metric__label">A · Total Revenue</div>
+              <div class="metric__value" id="mTotal">—</div>
+              <div class="metric__foot">all completed orders</div>
+            </div>
+            <div class="metric">
+              <div class="metric__label">B · Monthly Revenue</div>
+              <div class="metric__value" id="mMonthly">—</div>
+              <div class="metric__foot">current month</div>
+            </div>
+            <div class="metric">
+              <div class="metric__label">C · Total Orders</div>
+              <div class="metric__value" id="mOrders">—</div>
+              <div class="metric__foot">completed &amp; paid</div>
+            </div>
+            <div class="metric">
+              <div class="metric__label">D · Avg Order Value</div>
+              <div class="metric__value" id="mAov">—</div>
+              <div class="metric__foot">per completed order</div>
+            </div>
+          </div>
+
+          <div class="state-note" id="mConnectionNote"><i data-lucide="plug-zap"></i> Connecting…</div>
+
+          <div class="chart-card" data-reveal>
+            <div class="chart-card__head">
+              <div>
+                <div class="chart-card__title">F · Revenue Growth</div>
+                <div class="money__goal-label" style="margin-top:.3rem">Monthly realised revenue</div>
+              </div>
+              <div class="chart-card__filters">
+                <select class="select" id="yearFilter" aria-label="Filter by year"><option value="all">All years</option></select>
+                <select class="select" id="monthFilter" aria-label="Filter by month"><option value="all">All months</option></select>
+              </div>
+            </div>
+            <div class="chart" id="revenueChart"></div>
+          </div>
+
+          <div class="money__cols">
+            <div class="chart-card" style="margin-top:0" data-reveal>
+              <div class="chart-card__head">
+                <div>
+                  <div class="chart-card__title">G · Revenue History</div>
+                  <div class="money__goal-label" style="margin-top:.3rem">month by month</div>
+                </div>
+              </div>
+              <div class="timeline-list" id="revenueHistory"></div>
+            </div>
+
+            <div class="chart-card" style="margin-top:0" data-reveal>
+              <div class="chart-card__head">
+                <div>
+                  <div class="chart-card__title">H · Achievement Timeline</div>
+                  <div class="money__goal-label" style="margin-top:.3rem">milestones unlocked</div>
+                </div>
+              </div>
+              <div class="timeline-list" id="milestoneList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== AI SQUAD ===== -->
+      <section class="pane" id="team" data-file="my-team.js" role="tabpanel" aria-label="My AI Squad" hidden>
+        <div class="wrap">
+          <div class="pane__head">
+            <div>
+              <div class="eyebrow" data-reveal><span class="eyebrow__index">05</span> My AI Squad</div>
+              <h2 class="h-sec" data-reveal>The <em>Squad.</em></h2>
+              <p class="h-sub" data-reveal>
+                The four tools I work with side by side. They are assistants I drive — every
+                decision, line, and ship stays human.
+              </p>
+            </div>
+            <div class="pane__hint">my-team.js</div>
+          </div>
+
+          <div class="squad" id="squadGrid"></div>
+          <p class="squad__note" id="squadNote">A small team. A big vision. One human behind the keyboard.</p>
+        </div>
+      </section>
+
+      <!-- ===== CODING RADIO ===== -->
+      <section class="pane" id="radioPane" data-file="music/coding-radio.js" role="tabpanel" aria-label="Coding Radio" hidden>
+        <div class="wrap">
+          <div class="pane__head">
+            <div>
+              <div class="eyebrow" data-reveal><span class="eyebrow__index">06</span> Coding Radio</div>
+              <h2 class="h-sec" data-reveal>Soundtrack <em>For The Build.</em></h2>
+              <p class="h-sub" data-reveal>
+                Playlists that play while the code compiles. The player stays docked at the bottom
+                of the workspace — pick a playlist here and it keeps playing as you move between files.
+              </p>
+            </div>
+            <div class="pane__hint">music/coding-radio.js</div>
+          </div>
+
+          <div class="radio-pane" id="radioPaneBody">
+            <div>
+              <div class="money__goal-label">Playlists</div>
+              <div class="radio__pl radio__pl--pane" id="radioPanePlaylists"></div>
             </div>
             <div>
-              <label class="field-label" for="cfEmail">Email</label>
-              <input class="field" id="cfEmail" type="email" name="email" placeholder="you@example.com" required>
+              <div class="money__goal-label">Queue</div>
+              <div class="radio__queue radio__queue--pane" id="radioPaneQueue"></div>
             </div>
           </div>
-          <div>
-            <label class="field-label" for="cfSubject">Subject</label>
-            <input class="field" id="cfSubject" type="text" name="subject" placeholder="Subject" required>
+        </div>
+      </section>
+
+      <!-- ===== OBSESSION ROOM ===== -->
+      <section class="pane" id="obsession" data-file="mindset.js" role="tabpanel" aria-label="Mindset" hidden>
+        <div class="obsession">
+          <div class="obsession__noise" aria-hidden="true"></div>
+          <div class="obsession__scroll">
+
+            <div class="obsession__panel">
+              <p class="obsession__line obsession__line--sm">Some people wait for permission.</p>
+            </div>
+
+            <div class="obsession__panel">
+              <p class="obsession__line obsession__line--outline">I DON'T WANT AN ORDINARY LIFE.</p>
+            </div>
+
+            <div class="obsession__panel">
+              <p class="obsession__line">While they sleep,<br>I build.</p>
+            </div>
+
+            <div class="obsession__panel">
+              <p class="obsession__line">While they doubt,<br>I learn.</p>
+            </div>
+
+            <div class="obsession__panel">
+              <p class="obsession__line">While they wait,<br>I execute.</p>
+            </div>
+
+            <div class="obsession__panel">
+              <p class="obsession__line obsession__line--sm">Comfort is expensive. So is wasted potential.</p>
+            </div>
+
+            <div class="obsession__panel">
+              <p class="obsession__line">I am not chasing attention. I am building something that speaks for itself.</p>
+            </div>
+
+            <div class="obsession__panel">
+              <p class="obsession__line obsession__line--outline">ONE DAY, THE NUMBERS WILL TELL THE STORY.</p>
+            </div>
+
+            <div class="obsession__panel">
+              <div>
+                <p class="obsession__line obsession__line--mono" style="max-width:none">100,000,000 IDR. Not a fantasy. A target.</p>
+                <div class="obsession__counter">
+                  <div class="obsession__counter-val" id="obsessionCounter">0.00%</div>
+                  <div class="obsession__progress"><span></span></div>
+                  <div class="money__goal-label" id="obsessionCounterLabel">OF THE TARGET</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="obsession__panel">
+              <p class="obsession__line obsession__line--outline">THE WORK IS NOT FINISHED.</p>
+            </div>
+
           </div>
-          <div>
-            <label class="field-label" for="cfMessage">Message</label>
-            <textarea class="field" id="cfMessage" name="message" rows="6" placeholder="Tell me about the project…" required></textarea>
+        </div>
+      </section>
+
+      <!-- ===== BUILDER'S LOG ===== -->
+      <section class="pane" id="logs" data-file="journal.js" role="tabpanel" aria-label="Builder's Log" hidden>
+        <div class="wrap">
+          <div class="pane__head">
+            <div>
+              <div class="eyebrow" data-reveal><span class="eyebrow__index">07</span> Builder's Log</div>
+              <h2 class="h-sec" data-reveal>Notes From The <em>Build.</em></h2>
+              <p class="h-sub" data-reveal>
+                New projects, technical experiments, business milestones, and skills picked up along the way.
+              </p>
+            </div>
+            <div class="pane__hint">journal.js</div>
           </div>
-          <button type="submit" class="btn btn--solid" style="align-self:flex-start"><i data-lucide="send"></i> Send Message</button>
-          <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
-        </form>
-      </div>
+          <div class="logs" id="logList"></div>
+        </div>
+      </section>
+
+      <!-- ===== SKILLS ===== -->
+      <section class="pane" id="skills" data-file="skills.json" role="tabpanel" aria-label="Skills" hidden>
+        <div class="wrap">
+          <div class="pane__head">
+            <div>
+              <div class="eyebrow" data-reveal><span class="eyebrow__index">08</span> Skills</div>
+              <h2 class="h-sec" data-reveal>The <em>Stack.</em></h2>
+              <p class="h-sub" data-reveal>
+                Technologies I actually use in production and academic work. No invented proficiency scores —
+                just the tools that ship.
+              </p>
+            </div>
+            <div class="pane__hint">skills.json</div>
+          </div>
+
+          <div class="skills__grid" id="skillGroups"></div>
+
+          <div class="eyebrow" style="margin-top:3.4rem" data-reveal><span class="eyebrow__index">Beyond</span> Coding</div>
+          <div class="hobbies" id="hobbyGrid"></div>
+        </div>
+      </section>
+
+      <!-- ===== CONTACT ===== -->
+      <section class="pane" id="contact" data-file="contact.js" role="tabpanel" aria-label="Contact" hidden>
+        <div class="wrap">
+          <div class="pane__head">
+            <div>
+              <div class="eyebrow" data-reveal><span class="eyebrow__index">09</span> Contact</div>
+              <h2 class="h-sec" data-reveal>Let's Build <em>Something.</em></h2>
+              <p class="h-sub" data-reveal>
+                Open to internships, collaborations, freelance work, and interesting projects.
+              </p>
+            </div>
+            <div class="pane__hint">contact.js</div>
+          </div>
+
+          <div class="contact__grid">
+            <div data-reveal>
+              <div class="contact-links">
+                <a href="mailto:naurak688@gmail.com" class="contact-link">
+                  <div class="contact-link__ico"><i data-lucide="mail"></i></div>
+                  <div class="contact-link__txt"><strong>Email</strong><span>naurak688@gmail.com</span></div>
+                  <span class="contact-link__arrow"><i data-lucide="arrow-up-right"></i></span>
+                </a>
+                <a href="https://github.com/k4yyy7" target="_blank" rel="noopener" class="contact-link">
+                  <div class="contact-link__ico"><i data-lucide="github"></i></div>
+                  <div class="contact-link__txt"><strong>GitHub</strong><span>github.com/k4yyy7</span></div>
+                  <span class="contact-link__arrow"><i data-lucide="arrow-up-right"></i></span>
+                </a>
+                <a href="https://www.linkedin.com/in/naura-khairunnisa-610b77315" target="_blank" rel="noopener" class="contact-link">
+                  <div class="contact-link__ico"><i data-lucide="linkedin"></i></div>
+                  <div class="contact-link__txt"><strong>LinkedIn</strong><span>naura-khairunnisa</span></div>
+                  <span class="contact-link__arrow"><i data-lucide="arrow-up-right"></i></span>
+                </a>
+                <a href="https://www.instagram.com/naura.khrr" target="_blank" rel="noopener" class="contact-link">
+                  <div class="contact-link__ico"><i data-lucide="instagram"></i></div>
+                  <div class="contact-link__txt"><strong>Instagram</strong><span>@naura.khrr</span></div>
+                  <span class="contact-link__arrow"><i data-lucide="arrow-up-right"></i></span>
+                </a>
+                <a href="https://youtube.com/@nhaur6641" target="_blank" rel="noopener" class="contact-link">
+                  <div class="contact-link__ico"><i data-lucide="youtube"></i></div>
+                  <div class="contact-link__txt"><strong>YouTube</strong><span>@nhaur6641</span></div>
+                  <span class="contact-link__arrow"><i data-lucide="arrow-up-right"></i></span>
+                </a>
+              </div>
+
+              <div class="about__status" style="margin-top:1.4rem">
+                <h4><i data-lucide="map-pin"></i> Based In</h4>
+                <ul>
+                  <li>Cikarang, West Java — Indonesia</li>
+                  <li>Remote friendly across Indonesian time zones</li>
+                </ul>
+              </div>
+            </div>
+
+            <div data-reveal>
+              <form class="contact-form" id="contactForm" action="https://formspree.io/f/xdkgzevn" method="POST">
+                <div class="contact-form__row">
+                  <div>
+                    <label class="field-label" for="cfName">Name</label>
+                    <input class="field" id="cfName" type="text" name="name" placeholder="Full Name" required>
+                  </div>
+                  <div>
+                    <label class="field-label" for="cfEmail">Email</label>
+                    <input class="field" id="cfEmail" type="email" name="email" placeholder="you@example.com" required>
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label" for="cfSubject">Subject</label>
+                  <input class="field" id="cfSubject" type="text" name="subject" placeholder="Subject" required>
+                </div>
+                <div>
+                  <label class="field-label" for="cfMessage">Message</label>
+                  <textarea class="field" id="cfMessage" name="message" rows="6" placeholder="Tell me about the project…" required></textarea>
+                </div>
+                <button type="submit" class="btn btn--solid" style="align-self:flex-start"><i data-lucide="send"></i> Send Message</button>
+                <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SETTINGS ===== -->
+      <section class="pane" id="settings" data-file="settings.json" role="tabpanel" aria-label="Settings" hidden>
+        <div class="wrap">
+          <div class="pane__head">
+            <div>
+              <div class="eyebrow" data-reveal><span class="eyebrow__index">10</span> Settings</div>
+              <h2 class="h-sec" data-reveal>About This <em>Workspace.</em></h2>
+              <p class="h-sub" data-reveal>What this site is, who built it, and how it is put together.</p>
+            </div>
+            <div class="pane__hint">settings.json</div>
+          </div>
+
+          <div class="settings__grid">
+            <div class="settings__card" data-reveal>
+              <div class="money__goal-label">Identity</div>
+              <dl class="about__facts" style="margin-top:.9rem">
+                <div class="about__fact"><dt>Brand</dt><dd id="setBrand" style="font-size:1.1rem">KAYY.DEV</dd></div>
+                <div class="about__fact"><dt>Author</dt><dd id="setAuthor" style="font-size:1.1rem">Naura Khairun Nisa</dd></div>
+                <div class="about__fact"><dt>Business</dt><dd id="setBusiness" style="font-size:1.1rem">CODE CODER KAYY</dd></div>
+                <div class="about__fact"><dt>Built with</dt><dd style="font-size:1.1rem">HTML · CSS · JS · Supabase</dd></div>
+              </dl>
+            </div>
+
+            <div class="settings__card" data-reveal>
+              <div class="money__goal-label">Shortcuts</div>
+              <ul class="settings__keys">
+                <li><kbd>Ctrl</kbd> + <kbd>K</kbd><span>Command palette</span></li>
+                <li><kbd>Ctrl</kbd> + <kbd>B</kbd><span>Toggle explorer</span></li>
+                <li><kbd>Ctrl</kbd> + <kbd>J</kbd><span>Toggle bottom panel</span></li>
+                <li><kbd>`</kbd><span>Terminal</span></li>
+                <li><kbd>Ctrl</kbd> + <kbd>W</kbd><span>Close active tab</span></li>
+              </ul>
+            </div>
+
+            <div class="settings__card" data-reveal>
+              <div class="money__goal-label">Elsewhere</div>
+              <div class="contact-links" style="margin-top:.4rem">
+                <a href="https://github.com/k4yyy7" target="_blank" rel="noopener" class="contact-link">
+                  <div class="contact-link__ico"><i data-lucide="github"></i></div>
+                  <div class="contact-link__txt"><strong>GitHub</strong><span>github.com/k4yyy7</span></div>
+                  <span class="contact-link__arrow"><i data-lucide="arrow-up-right"></i></span>
+                </a>
+                <a href="https://www.linkedin.com/in/naura-khairunnisa-610b77315" target="_blank" rel="noopener" class="contact-link">
+                  <div class="contact-link__ico"><i data-lucide="linkedin"></i></div>
+                  <div class="contact-link__txt"><strong>LinkedIn</strong><span>naura-khairunnisa</span></div>
+                  <span class="contact-link__arrow"><i data-lucide="arrow-up-right"></i></span>
+                </a>
+                <a href="https://www.instagram.com/naura.khrr" target="_blank" rel="noopener" class="contact-link">
+                  <div class="contact-link__ico"><i data-lucide="instagram"></i></div>
+                  <div class="contact-link__txt"><strong>Instagram</strong><span>@naura.khrr</span></div>
+                  <span class="contact-link__arrow"><i data-lucide="arrow-up-right"></i></span>
+                </a>
+                <a href="https://youtube.com/@nhaur6641" target="_blank" rel="noopener" class="contact-link">
+                  <div class="contact-link__ico"><i data-lucide="youtube"></i></div>
+                  <div class="contact-link__txt"><strong>YouTube</strong><span>@nhaur6641</span></div>
+                  <span class="contact-link__arrow"><i data-lucide="arrow-up-right"></i></span>
+                </a>
+              </div>
+            </div>
+
+            <div class="settings__card" data-reveal>
+              <div class="money__goal-label">Business card</div>
+              <p class="h-sub" style="font-size:.86rem;margin-top:.7rem">
+                A separate, hand-written identity card lives in its own window. It is read-only and
+                never edited by this workspace.
+              </p>
+              <button class="btn btn--sm" type="button" id="setBizCard" style="margin-top:1rem"><i data-lucide="credit-card"></i> Open Business Card</button>
+            </div>
+          </div>
+
+          <div class="footer__bottom" style="padding-top:2.5rem;border-top:1px solid var(--border-soft);margin-top:2.5rem">
+            <span>© <span id="year">2025</span> Naura Khairun Nisa — KAYY.DEV</span>
+            <span>Press <kbd style="font-family:var(--font-mono)">Ctrl</kbd> + <kbd style="font-family:var(--font-mono)">K</kbd> for commands · <kbd style="font-family:var(--font-mono)">`</kbd> for terminal</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ============ BOTTOM PANEL ============ -->
+<section class="panel" id="panel" aria-label="Bottom panel">
+  <div class="panel__head">
+    <button class="panel__tab is-active" type="button" data-panel="terminal">Terminal</button>
+    <button class="panel__tab" type="button" data-panel="output">Output</button>
+    <button class="panel__tab" type="button" data-panel="problems">Problems</button>
+    <button class="panel__tab" type="button" data-panel="timeline">Timeline</button>
+    <div class="panel__actions">
+      <button class="panel__icon" id="panelClear" type="button" aria-label="Clear terminal"><i data-lucide="eraser"></i></button>
+      <button class="panel__icon" id="panelToggle" type="button" aria-label="Toggle panel"><i data-lucide="chevron-down"></i></button>
+    </div>
+  </div>
+  <div class="panel__body">
+    <div class="panel__view is-active is-flex" id="panelTermView">
+      <div class="panel__term" id="panelTermOut"></div>
+      <form class="panel__form" id="panelTermForm" autocomplete="off">
+        <span class="panel__prompt">guest@kayy.dev:~$</span>
+        <input class="panel__input" id="panelTermInput" type="text" spellcheck="false" aria-label="Panel terminal input">
+      </form>
+    </div>
+    <div class="panel__view" id="panelOutputView">
+      <div class="panel__list" id="panelOutput"></div>
+    </div>
+    <div class="panel__view" id="panelProblemsView">
+      <div class="panel__list" id="panelProblems"></div>
+    </div>
+    <div class="panel__view" id="panelTimelineView">
+      <div class="panel__list" id="panelTimeline"></div>
     </div>
   </div>
 </section>
 
-<!-- ============ FOOTER ============ -->
-<footer class="footer">
-  <div class="wrap">
-    <div class="footer__top">
-      <div>
-        <div class="footer__brand">Naura Khairun Nisa</div>
-        <div class="footer__tag">A Digital Record of Ambition.</div>
-      </div>
-      <div class="footer__cols">
-        <div class="footer__col">
-          <h5>Archive</h5>
-          <a href="#about">About</a>
-          <a href="#projects">Project Vault</a>
-          <a href="#money">Money Archive</a>
-          <a href="#obsession">Obsession Room</a>
-          <a href="#logs">Builder's Log</a>
-        </div>
-        <div class="footer__col">
-          <h5>Elsewhere</h5>
-          <a href="https://github.com/k4yyy7" target="_blank" rel="noopener">GitHub</a>
-          <a href="https://www.linkedin.com/in/naura-khairunnisa-610b77315" target="_blank" rel="noopener">LinkedIn</a>
-          <a href="https://www.instagram.com/naura.khrr" target="_blank" rel="noopener">Instagram</a>
-          <a href="https://youtube.com/@nhaur6641" target="_blank" rel="noopener">YouTube</a>
-        </div>
-        <div class="footer__col">
-          <h5>Contact</h5>
-          <a href="mailto:naurak688@gmail.com">naurak688@gmail.com</a>
-          <button class="btn btn--ghost btn--sm" type="button" data-copy="naurak688@gmail.com">
-            <i data-lucide="copy"></i> <span data-copy-label>Copy email</span>
-          </button>
-        </div>
-      </div>
-    </div>
-    <div class="footer__bottom">
-      <span>© <span id="year">2025</span> Naura Khairun Nisa — The Black Archive</span>
-      <span>Press <kbd style="font-family:var(--font-mono)">Ctrl</kbd> + <kbd style="font-family:var(--font-mono)">K</kbd> for commands · <kbd style="font-family:var(--font-mono)">`</kbd> for terminal</span>
-    </div>
-  </div>
+<!-- ============ STATUS BAR ============ -->
+<footer class="statusbar" id="statusbar">
+  <span class="statusbar__item is-brand"><i data-lucide="code"></i> KAYY.DEV</span>
+  <span class="statusbar__item statusbar__item--click" id="statusBranch"><i data-lucide="git-branch"></i> main</span>
+  <span class="statusbar__item statusbar__item--click" id="statusFile">welcome.md</span>
+  <span class="statusbar__item" id="statusCursor">Ln 1, Col 1</span>
+  <span class="statusbar__spacer"></span>
+  <span class="statusbar__item" id="statusMode"><i data-lucide="code"></i> JavaScript</span>
+  <span class="statusbar__item"><span class="statusbar__dot" id="statusDot"></span><span id="statusConn">Local mode</span></span>
+  <span class="statusbar__item" id="statusClock">IDN · 00:00:00</span>
 </footer>
 
 <!-- ============ FLOATING UI ============ -->
-<button class="to-top" id="toTop" type="button" aria-label="Scroll to top"><i data-lucide="chevron-up"></i></button>
+<button class="to-top" id="toTop" type="button" aria-label="Scroll pane to top"><i data-lucide="chevron-up"></i></button>
 <button class="bizcard-fab" id="bizCardFab" type="button" aria-label="Open business card"><i data-lucide="credit-card"></i></button>
 
 <!-- ============ CODING RADIO ============ -->
@@ -605,13 +831,13 @@
   <div class="term__panel">
     <div class="term__bar">
       <div class="term__dots"><i></i><i></i><i></i></div>
-      <div class="term__title">naura@the-black-archive — bash</div>
+      <div class="term__title">guest@kayy.dev — bash</div>
       <div class="term__hint">ESC to close</div>
       <button class="radio__btn term__close" type="button" aria-label="Close terminal"><i data-lucide="x"></i></button>
     </div>
     <div class="term__body"></div>
     <form class="term__form">
-      <span class="term__prompt">guest@archive:~$</span>
+      <span class="term__prompt">guest@kayy.dev:~$</span>
       <input class="term__input" type="text" autocomplete="off" spellcheck="false" aria-label="Terminal input">
       <span class="term__caret"></span>
     </form>
@@ -651,6 +877,10 @@
 <script src="assets/js/data.js"></script>
 <script src="assets/js/brand.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/workspace.js"></script>
+<script src="assets/js/identity-card.js"></script>
+<script src="assets/js/ai-squad.js"></script>
+<script src="assets/js/auto-explore.js"></script>
 <script src="assets/js/projects.js"></script>
 <script src="assets/js/finance.js"></script>
 <script src="assets/js/music.js"></script>
