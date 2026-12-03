@@ -1,11 +1,10 @@
 # Local scratch / QA artefacts from the Playwright verification runs
 .dbg*.js
-.verify*.js
-.shots.js
-.shots-ws.js
+.shots*.js
 .measure.js
 .shot-*.png
 .ws-*.png
+qa/screenshot-*.png
 
 # Dependencies (the site is static, no build step)
 node_modules/

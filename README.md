@@ -1,123 +1,187 @@
-# THE BLACK ARCHIVE
+# KAYY.DEV — Inside My Workspace
 
-A personal digital archive for **Naura Khairun Nisa** — full-stack developer, digital builder, entrepreneur.
+The workspace of **Naura Khairun Nisa** — full-stack developer, digital builder, entrepreneur.
 
-Monochrome editorial site, a live revenue archive, a developer terminal, a persistent coding-radio player, and a private control room for managing everything — all backed by Supabase.
+A portfolio rebuilt as a working IDE: title bar, activity bar, file explorer, editor tabs and panes, a bottom panel with a real terminal, and a status bar. Inside it live the real projects, the real revenue archive, the coding radio, the obsession room and the builder's log — all backed by Supabase, all honest.
 
 > The public site works **without any backend configuration**. Add Supabase and it upgrades itself to live data. It never invents numbers: without a connected database every financial figure reads `Rp0` and says so.
 
 ---
 
-## 1. What was implemented
+## 1. The workspace
 
-### Public site (`index.html`)
+```
+┌────────────────────────────────────────────────────────────┐
+│ titlebar   KAYY.DEV · inside-my-workspace · ⌘K · clock     │
+├──────┬──────────────┬─────────────────────────────────────┤
+│      │              │ tabs   welcome.md ×  about.js ×      │
+│ act  │  EXPLORER    ├─────────────────────────────────────┤
+│ bar  │  KAYY.DEV/   │                                     │
+│      │  ├ welcome.md│   pane — one open file at a time    │
+│      │  ├ about.js  │                                     │
+│      │  └ projects/ │                                     │
+├──────┴──────────────┴─────────────────────────────────────┤
+│ panel   TERMINAL │ OUTPUT │ PROBLEMS │ TIMELINE            │
+├────────────────────────────────────────────────────────────┤
+│ statusbar  KAYY.DEV · welcome.md · Markdown · Local mode   │
+└────────────────────────────────────────────────────────────┘
+```
 
-| Section | What it does |
+### Explorer → pane map
+
+Every entry in the tree opens a real pane. Clicking a project category opens the vault pre-filtered.
+
+| Explorer entry | Pane | What it holds |
+| --- | --- | --- |
+| `welcome.md` | Hero | Headline reveal, typed role line, the three CTAs, the stat strip, the gravity-drop identity card and the `const kayy = {…}` code block. |
+| `about.js` | About | Profile, current focus, skill groups, facts, portrait. |
+| `experience.js` | Experience | The real experience entries as a timeline. |
+| `projects/client-projects.js` | Project Vault | Client projects (vault pre-filtered to *Client*). |
+| `projects/academic-projects.js` | Project Vault | Academic projects. |
+| `projects/personal-projects.js` | Project Vault | Personal projects. |
+| `projects/experiments.js` | Project Vault | Experiments. |
+| `skills.json` | Skills | 21 real skills in 5 groups — no invented proficiency scores. |
+| `business.js` | Money Archive | Revenue, orders, AOV, goal ladder, SVG chart, history, milestones. |
+| `my-team.js` | My AI Squad | Claude, ChatGPT, BlackBox AI, Antigravity — the four tools actually used. |
+| `music/coding-radio.js` | Coding Radio | Playlist picker, queue and the player. |
+| `mindset.js` | Obsession Room | The 10 real statements with a progress bar and active-line marker. |
+| `journal.js` | Builder's Log | Log entries with categories, tags and images. |
+| `contact.js` | Contact | Working form, copy-to-clipboard email, live clock, socials. |
+| `settings.json` | Settings | Site info, mode, credits. |
+
+The activity bar shortcuts (`Ctrl`/`⌘` + `K` palette included) jump to the same panes.
+
+### The bottom panel
+
+| Tab | Content |
 | --- | --- |
-| **Hero** | Full-screen, GSAP line-mask reveal of the headline, typed role line, live availability badge, three CTAs, scroll indicator, mouse spotlight (desktop only). |
-| **About** | Dynamic `CURRENTLY:` panel, skill groups, experience timeline, hobbies, education facts. |
-| **Project Vault** | 5 categories, live filter chips, text search, sort control, detail modal with problem / solution / contribution, tech tags, featured flag, gallery screenshots, GitHub + demo links. Reads `projects` from Supabase. |
-| **The Money Archive** | Total revenue, monthly revenue, total orders, AOV, Rp100,000,000 goal bar, custom SVG revenue chart with crosshair tooltip, year/month filters, revenue history timeline, achievement milestones. Live via Supabase Realtime. |
-| **Coding Radio** | Persistent mini-player (play / pause, prev, next, shuffle, repeat, volume, seek, elapsed time, queue, artwork, waveform), expandable full view, no autoplay, graceful failure on a broken file, track + volume persisted in `localStorage`. |
-| **The Obsession Room** | 10 scroll-triggered editorial statements with an active-line indicator and a section progress bar, plus a live milestone counter tied to the real revenue goal. |
-| **Builder's Log** | Chronological timeline of entries with categories, tags, images, and read-more. CRUD from the admin panel. |
-| **Developer Terminal** | Press `` ` `` for a real shell. Commands: `help`, `about`, `projects`, `skills`, `experience`, `revenue`, `goal`, `music`, `contact`, `clear`, `whoami` — all returning **real** data. Typing animation, command history (↑/↓), suggestions, easter eggs. |
-| **Skills & Tech Stack** | Grouped skills, no fake proficiency percentages. |
-| **Contact** | Working form, copy-to-clipboard email, live clock, social links. |
-| **Business Card** | The original draggable / tilting digital card, kept and improved — live profile data, drag, 3D tilt, JSON download. |
+| **TERMINAL** | A real shell. One command core, two surfaces: the floating overlay and the panel. |
+| **OUTPUT** | Real state: data source, mode, project and skill counts, last sync. |
+| **PROBLEMS** | Real findings only — e.g. "Supabase is not configured", "moth-to-a-flame.mp3 is 0 bytes". Never invented errors. |
+| **TIMELINE** | The builder's log entries. |
 
-### Global features
+### Terminal commands
 
-- **Command palette** — `Ctrl` / `⌘` + `K`, 13 commands, fuzzy filter.
-- Custom cursor, reading-progress bar, scroll-to-top, smooth reveals, `prefers-reduced-motion` support, keyboard accessibility.
-- `404.html` — branded not-found page.
-- **Live stats everywhere** — hero revenue, project count, vault count, all pulled from the database when connected.
+`help` · `about` · `projects` · `skills` · `experience` · `revenue` · `business` · `team` · `goal` · `music` · `contact` · `whoami` · `ls` · `cat` · `history` · `date` · `clear` · `exit` · `fortune` · `hello` · `sudo hire-kayy`
 
-### Private Control Room (`admin/`)
+Every command returns **real** data from the seed or from Supabase.
 
-A separate, unlinked admin area. **There is no admin link anywhere in the public navigation.**
+### New interactive pieces
 
-- **Supabase Auth** login with a session guard; non-admins get an "Access denied" page.
-- 7 views: **Dashboard**, **Projects**, **Finance**, **Music**, **Builder's Log**, **Profile**, **Settings**.
-- Full CRUD on projects, transactions, playlists, tracks, logs, skills, experience, and profile.
-- File uploads straight to Supabase Storage.
-- Live refresh via a Realtime channel.
-- Settings include **show public revenue on/off** and the **financial target**.
-
-### Supabase architecture
-
-10 tables, RLS enabled on every one of them, and a hard public/private split:
-
-```
-PRIVATE (never readable by the public site)
-  transactions        ← client names, amounts, notes
-  profiles            ← one row per auth user, holds is_admin
-
-PUBLIC AGGREGATE (maintained by a SECURITY DEFINER trigger)
-  public_metrics          ← totals only
-  public_revenue_monthly  ← per-month totals only
-  public_milestones       ← achievement titles + amounts
-```
-
-`refresh_public_metrics()` runs on every transaction write and recomputes the aggregates. The public site has **no policy** that lets it read `transactions`. The only numbers it can ever see are sums and counts.
-
-Other tables: `projects`, `playlists`, `tracks`, `builder_logs`, `skills`, `experience`, `site_settings`.
-
-Storage buckets: `project-images`, `project-gallery`, `music-files` (public read) and `profile-assets` (private, admin-only).
+- **The Fallen Identity Card** — `assets/js/identity-card.js`. A gravity drop (fall, decreasing bounces, settle with a slight rotation), then a soft dynamic shadow, a gentle float and a desktop 3D tilt. Real name, real role, `KAYY-001`, real skills only.
+- **My AI Squad** — `assets/js/ai-squad.js`. The four tools, as interactive cards. No claim of partnership and no autonomous-agent claims.
+- **Auto Explore** — `assets/js/auto-explore.js`. A guided tour that opens the files in sequence with pause/stop, a progress bar, and auto-pause on manual scroll, touch, file selection, modal or terminal use.
+- **The Coding Radio** — persistent mini player: play/pause, prev/next, shuffle, repeat, volume, seek, queue, expandable view, no autoplay, graceful skip on a broken file, track + volume persisted in `localStorage`. It docks away while you scroll down and returns when you scroll back up.
 
 ---
 
-## 2. New and modified files
+## 2. Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| `Ctrl` / `⌘` + `K` | Command palette |
+| `Ctrl` / `⌘` + `B` | Toggle the file explorer |
+| `Ctrl` / `⌘` + `J` | Toggle the bottom panel |
+| `` ` `` | Developer terminal |
+| `Esc` | Close palette / terminal / modal / panel |
+| `↑` / `↓` | Terminal command history |
+
+Shortcuts are ignored while you are typing in an input or textarea.
+
+---
+
+## 3. Responsive behaviour
+
+The workspace is re-composed per width, not simply shrunk.
+
+| Width | Layout |
+| --- | --- |
+| ≥ 1200 px | Full shell: activity bar, explorer, tabs, editor, panel, status bar. |
+| 1024–1199 px | Tighter explorer, single-column hero so the call-to-action stays clear of the floating player. |
+| 768–1023 px | Explorer becomes an overlay drawer with a scrim; the editor keeps priority. |
+| ≤ 767 px | Mobile workspace: the activity bar becomes a horizontal strip, the tabs scroll sideways, one pane at a time, the radio collapses to a compact bar, and the floating buttons shrink so they never cover the content. |
+| ≤ 379 px | Names truncate, controls stay tappable, no horizontal scroll. |
+| Short screens (≤ 820 px tall) | The hero tightens its rhythm instead of hiding behind the player. |
+
+Verified at **1440 / 1024 / 768 / 390 / 360** — no horizontal overflow, and the hero buttons, stat strip and player never overlap.
+
+---
+
+## 4. File layout
 
 ### New
 
 ```
-admin/
-  index.html                  Control Room shell
-  login.html                  Auth screen
-  admin-auth.js               Login / session guard
-  admin.js                    All 7 admin views, CRUD, uploads
-assets/css/admin.css          Control Room styles
-assets/js/brand.js            GitHub / LinkedIn / Instagram / YouTube icons
-supabase/migrations/
-  001_initial_schema.sql      Tables, RLS, triggers, Realtime
-  002_admin_setup.sql         Grants is_admin + auto profile creation
-  003_storage.sql             Buckets and storage policies
-  004_seed_projects.sql       Imports your real projects
-404.html                      Branded 404
-index-legacy.html             Your original index.html, preserved
-README.md                     This file
+assets/css/workspace.css      The IDE shell: title bar, activity bar, tree, tabs, panes, panel, status bar, hero, id card, squad, auto explore
+assets/css/responsive.css      The re-composed layouts per width
+assets/js/workspace.js         Tree, tabs, panes, shortcuts, localStorage state
+assets/js/identity-card.js     Gravity-drop identity card
+assets/js/ai-squad.js          My AI Squad pane
+assets/js/auto-explore.js      Auto Explore guided tour
+qa/workspace-check.js          Playwright QA suite for the workspace shell
+robots.txt                     Allows the site, blocks /admin
+.env.example                   Placeholders for the two Supabase values
 ```
 
 ### Modified
 
 ```
-index.html                    Rebuilt as the Black Archive. Your old version is index-legacy.html.
-assets/js/config.js           Supabase URL + anon key (currently empty)
-assets/js/data.js             Supabase client, seed data, queries, Realtime
-assets/js/main.js             Boot, hero, profile, settings, section wiring
+index.html                    Rebuilt as the workspace shell. The old scroll version is index-legacy.html.
+assets/css/theme.css          IDE design tokens (#0D1117 palette + syntax accents)
+assets/js/config.js           Supabase URL + anon key, brand strings, financial target
+assets/js/data.js             Supabase client, seed data, queries, Realtime, AI squad seed
+assets/js/main.js             Boot, hero, profile, settings, pane wiring
 assets/js/finance.js          Money Archive — metrics, SVG chart, filters, history
-assets/js/obsession.js        Obsession Room + live milestone counter
-assets/js/music.js            Coding Radio — player, queue, persistence
-assets/js/terminal.js         Developer terminal (fixed: Enter no longer reloads the page)
+assets/js/music.js            Coding Radio — player, queue, docking, persistence
+assets/js/obsession.js        Obsession Room, now pane-scoped
 assets/js/projects.js         Project Vault — filter, search, sort, modal
-assets/js/ui.js               Cursor, palette, nav, reveals, toasts
-assets/js/logs.js             Builder's Log
-assets/js/bizcard.js          Draggable business card (kept and improved)
-assets/css/theme.css          Monochrome design tokens
-assets/css/layout.css         Layout primitives
-assets/css/sections.css       Section-specific layout
-assets/css/components.css     Cards, chart, timeline, terminal, palette, radio
-supabase/migrations/001_initial_schema.sql   Added the public_profile view
+assets/js/terminal.js         Terminal core shared by the overlay and the panel
+assets/js/ui.js               Cursor, palette, reveals, toasts
+404.html                      KAYY.DEV branded 404
+admin/index.html              Control Room shell (KAYY.DEV branding)
+admin/login.html              Auth screen
 ```
 
 ### Untouched (preserved exactly)
 
-`projects.html`, `card.html`, `portweb.html`, `pll.html`, `myportweb.html`, `index1.html`, `1.html`, `pl.css`, `pl.js`, `images/`, every image at the repo root (`sakuraproject.png`, `medhub_app.png`, `me.jpeg`, `birthday.png`, …), and both MP3 files.
+`projects.html`, `card.html` (and its business-card JSON), `assets/js/bizcard.js`, `portweb.html`, `pll.html`, `myportweb.html`, `index1.html`, `1.html`, `pl.css`, `pl.js`, `images/`, every image at the repo root (`sakuraproject.png`, `medhub_app.png`, `me.jpeg`, `birthday.png`, …), and both MP3 files.
 
 ---
 
-## 3. Running the SQL migrations
+## 5. Configuration
+
+Only **two** values need to be set, and they go in `assets/js/config.js`:
+
+```js
+window.ARCHIVE_CONFIG = {
+  supabaseUrl: 'https://YOUR-PROJECT-REF.supabase.co',
+  supabaseAnonKey: 'eyJhbGciOi...',   // the anon / publishable key
+  financialTarget: 100000000,
+  ...
+};
+```
+
+Find both at **Supabase Dashboard → Project Settings → API**.
+
+**Leave them empty and the site runs in local mode** — real seeded project data, zeroed finances with an explicit "Supabase not connected" notice. `.env.example` documents the same two values for deployments that inject environment variables.
+
+### About keys — read this
+
+- The frontend uses **only** the anon/publishable key. That key is designed to be public; Row Level Security is what protects your data.
+- **Never** put the `service_role` key in any file that ships to the browser. It bypasses RLS entirely. It is only needed if you later add a server-side function (e.g. emailing invoices) — and it belongs in a server environment variable, never in `config.js`.
+- The private `transactions` table has **no** public read policy. Even with the anon key, nobody can read your client names, amounts, or notes from the browser.
+
+### What still needs your attention
+
+| Item | Where | Why |
+| --- | --- | --- |
+| Supabase URL + anon key | `assets/js/config.js` | Until they are set, finances and admin-managed content fall back to the local seed. |
+| `moth-to-a-flame.mp3` is 0 bytes | repo root | The player detects it and skips the track. Replace the file with a real MP3. |
+| The admin account | Supabase Dashboard → Authentication | See section 7. |
+
+---
+
+## 6. Running the SQL migrations
 
 1. Create a project at [supabase.com](https://supabase.com) (the free tier is fine).
 2. Open **SQL Editor → New query**.
@@ -125,7 +189,7 @@ supabase/migrations/001_initial_schema.sql   Added the public_profile view
 
    | Order | File | What it does |
    | --- | --- | --- |
-   | 1 | `supabase/migrations/001_initial_schema.sql` | All 10 tables, enums, indexes, RLS policies, the `is_admin()` helper, the `refresh_public_metrics()` trigger, Realtime publication, and the default playlists. |
+   | 1 | `supabase/migrations/001_initial_schema.sql` | All 12 tables, enums, indexes, RLS policies, the `is_admin()` helper, the `refresh_public_metrics()` trigger, Realtime publication, and the default playlists. |
    | 2 | `supabase/migrations/002_admin_setup.sql` | Grants `is_admin` to your account (edit the email first) and auto-creates a profile row for every new auth user. |
    | 3 | `supabase/migrations/003_storage.sql` | Creates the four storage buckets and their policies. |
    | 4 | `supabase/migrations/004_seed_projects.sql` | Imports your real projects from the old site so the vault is populated immediately. |
@@ -141,32 +205,7 @@ supabase/migrations/001_initial_schema.sql   Added the public_profile view
 
 ---
 
-## 4. Environment configuration
-
-Only **two** values need to be set, and they go in `assets/js/config.js`:
-
-```js
-window.ARCHIVE_CONFIG = {
-  supabaseUrl: 'https://YOUR-PROJECT-REF.supabase.co',
-  supabaseAnonKey: 'eyJhbGciOi...',   // the anon / publishable key
-  financialTarget: 100000000,
-  ...
-};
-```
-
-Find both at **Supabase Dashboard → Project Settings → API**.
-
-**Leave them empty and the site runs in local mode** — real seeded project data, zeroed finances with an explicit "Supabase not connected" notice.
-
-### About keys — read this
-
-- The frontend uses **only** the anon/publishable key. That key is designed to be public; Row Level Security is what protects your data.
-- **Never** put the `service_role` key in any file that ships to the browser. It bypasses RLS entirely. It is only needed if you later add a server-side function (e.g. emailing invoices) — and it belongs in a server environment variable, never in `config.js`.
-- The private `transactions` table has **no** public read policy. Even with the anon key, nobody can read your client names, amounts, or notes from the browser.
-
----
-
-## 5. Creating your first admin account
+## 7. Creating your first admin account
 
 1. In Supabase Dashboard go to **Authentication → Users → Add user**.
 2. Enter your email and a password. Tick **Auto Confirm User**.
@@ -177,11 +216,11 @@ Find both at **Supabase Dashboard → Project Settings → API**.
    ```
 5. Visit **`/admin/login.html`** (e.g. `https://your-domain.com/admin/login.html`) and sign in.
 
-The `is_admin` flag can only be granted by SQL in the dashboard — the website can never set it. There is no admin link in the public site.
+The `is_admin` flag can only be granted by SQL in the dashboard — the website can never set it. **There is no admin link anywhere in the public site**; the Control Room is reachable only by direct URL.
 
 ---
 
-## 6. Adding your first revenue transaction
+## 8. Adding your first revenue transaction
 
 1. Sign in at `/admin/login.html`.
 2. Open **Finance** in the sidebar.
@@ -205,7 +244,7 @@ The `refresh_public_metrics()` trigger fires automatically and updates `public_m
 
 ---
 
-## 7. Adding a new project
+## 9. Adding a new project
 
 **Via the Control Room (recommended):**
 1. `/admin/login.html` → **Projects** → **ADD PROJECT**.
@@ -233,7 +272,7 @@ values
 
 ---
 
-## 8. Uploading music
+## 10. Uploading music
 
 **Via the Control Room:**
 1. `/admin/login.html` → **Music**.
@@ -260,7 +299,7 @@ Your two existing MP3s (`theweeknd.mp3`, `moth-to-a-flame.mp3`) are already wire
 
 ---
 
-## 9. Deploying
+## 11. Deploying
 
 It's a static site — no build step, no bundler, no Node runtime required. Any static host works.
 
@@ -289,7 +328,7 @@ Copy the files to the web root. Nothing else is required — there is no server-
 
 ---
 
-## Local development
+## 12. Local development
 
 ```bash
 # any static server works
@@ -299,9 +338,19 @@ python -m http.server 8000
 
 Opening `index.html` directly via `file://` also works, but a local server is recommended so Supabase requests aren't blocked by CORS.
 
+### Browser QA
+
+Playwright is installed globally, not in the repo, so the check script runs against the global module path and an explicit Chromium binary:
+
+```bash
+NODE_PATH="C:/Users/Lenovo/AppData/Roaming/npm/node_modules" node qa/workspace-check.js
+```
+
+The suite covers the shell, the explorer, tab open/close/switch, pane routing, the panel terminal, the palette, the identity card, the radio, the AI squad, the money zero-state, auto explore, the keyboard shortcuts, the console-error scan and horizontal overflow at all five widths. It writes its screenshots to `qa/screenshot-<width>.png` (git-ignored).
+
 ---
 
-## Security model
+## 13. Security model
 
 | Surface | Protection |
 | --- | --- |
@@ -313,13 +362,4 @@ Opening `index.html` directly via `file://` also works, but a local server is re
 | `profile-assets` bucket | Private bucket, admin-only read/write. |
 | Frontend keys | Anon key only. The `service_role` key is never used in the browser. |
 
----
-
-## Keyboard shortcuts
-
-| Key | Action |
-| --- | --- |
-| `Ctrl` / `⌘` + `K` | Command palette |
-| `` ` `` | Developer terminal |
-| `Esc` | Close palette / terminal / modal |
-| `↑` / `↓` | Terminal command history |
+The public workspace never exposes customer names, phone numbers, order details, payment proofs or bank information — only aggregates, and only completed, paid transactions.
