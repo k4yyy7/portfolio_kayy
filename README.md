@@ -301,6 +301,8 @@ Your two existing MP3s (`theweeknd.mp3`, `moth-to-a-flame.mp3`) are already wire
 
 ## 11. Deploying
 
+**Live site:** <https://k4yyy7.github.io/portfolio_kayy/> — GitHub Pages, built from the `feat/kayy-workspace` branch. Push to that branch and the site updates within a minute.
+
 It's a static site — no build step, no bundler, no Node runtime required. Any static host works.
 
 ### Netlify (drag and drop)

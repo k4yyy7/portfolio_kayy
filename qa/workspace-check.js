@@ -318,8 +318,10 @@ function log(label, obj) { console.log(label + ': ' + JSON.stringify(obj)); }
     const pg = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     pg.on('pageerror', (e) => errors.push('[' + path + ' pageerror] ' + e.message));
     pg.on('console', (c) => { if (c.type() === 'error') errors.push('[' + path + '] ' + c.text()); });
-    await pg.goto(BASE + path, { waitUntil: 'load', timeout: 60000 });
-    await pg.waitForTimeout(1200);
+    // domcontentloaded, not load: a third-party stylesheet or image can stall
+    // the load event and time the whole check out.
+    await pg.goto(BASE + path, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await pg.waitForTimeout(2500);
     const broken = await pg.evaluate(() => {
       const b = [];
       document.querySelectorAll('img').forEach((i) => { if (i.complete && i.naturalWidth === 0) b.push(i.getAttribute('src')); });
