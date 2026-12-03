@@ -17,6 +17,7 @@
      ========================================================== */
   var sb = null;
   var sbReady = false;
+  var schemaCheck = null;
 
   function initSupabase() {
     if (!CFG.supabaseUrl || !CFG.supabaseAnonKey) return false;
@@ -26,15 +27,37 @@
         auth: { persistSession: true, autoRefreshToken: true },
         realtime: { params: { eventsPerSecond: 5 } },
       });
-      sbReady = true;
-      // Tell subscribers the live connection is up so any module that read
-      // the local seed can refetch the real rows.
-      emit('ready', null);
     } catch (e) {
-      console.warn('[archive] Supabase init failed:', e);
+      console.warn('[archive] Supabase init failed:', e.message);
       sb = null;
+      return false;
     }
-    return sbReady;
+
+    // The project can be reachable while the schema is still missing (the
+    // SQL migrations have not been run yet). Probe once so every fetch falls
+    // back to the local seed instead of querying a table that does not exist.
+    schemaCheck = sb
+      .from('public_metrics')
+      .select('id')
+      .limit(1)
+      .then(function (r) {
+        if (r.error) throw r.error;
+        sbReady = true;
+        emit('ready', null);
+        return true;
+      })
+      .catch(function (e) {
+        console.warn('[archive] Supabase is reachable but the schema is missing (' + e.message + '). Run the files in supabase/migrations — running on the local seed.');
+        return false;
+      });
+    return true;
+  }
+
+  // Resolves to true once the schema is confirmed, false otherwise.
+  function ready() {
+    if (!sb) return Promise.resolve(false);
+    if (!schemaCheck) return Promise.resolve(sbReady);
+    return schemaCheck;
   }
 
   /* ==========================================================
@@ -589,82 +612,86 @@
 
   /* ---------------- PROJECTS ---------------- */
   function getProjects() {
-    if (!sbReady) return Promise.resolve(SEED.projects.slice());
-    return sb
-      .from('projects')
-      .select('*')
-      .eq('visibility', 'public')
-      .order('created_at', { ascending: false })
-      .then(function (res) {
-        if (res.error) throw res.error;
-        return res.data.map(mapProject);
-      })
-      .catch(function (e) {
-        console.warn('[archive] projects fetch failed, using local seed:', e.message);
-        return SEED.projects.slice();
-      });
+    return ready().then(function (ok) {
+      if (!ok) return SEED.projects.slice();
+      return sb
+        .from('projects')
+        .select('*')
+        .eq('visibility', 'public')
+        .order('created_at', { ascending: false })
+        .then(function (res) {
+          if (res.error) throw res.error;
+          return res.data.map(mapProject);
+        })
+        .catch(function (e) {
+          console.warn('[archive] projects fetch failed, using local seed:', e.message);
+          return SEED.projects.slice();
+        });
+    });
   }
 
   /* ---------------- BUILDER'S LOG ---------------- */
   function getLogs() {
-    if (!sbReady) return Promise.resolve(SEED.logs.slice());
-    return sb
-      .from('builder_logs')
-      .select('*')
-      .eq('published', true)
-      .order('created_at', { ascending: false })
-      .then(function (res) {
-        if (res.error) throw res.error;
-        return res.data.map(mapLog);
-      })
-      .catch(function (e) {
-        console.warn('[archive] logs fetch failed, using local seed:', e.message);
-        return SEED.logs.slice();
-      });
+    return ready().then(function (ok) {
+      if (!ok) return SEED.logs.slice();
+      return sb
+        .from('builder_logs')
+        .select('*')
+        .eq('published', true)
+        .order('created_at', { ascending: false })
+        .then(function (res) {
+          if (res.error) throw res.error;
+          return res.data.map(mapLog);
+        })
+        .catch(function (e) {
+          console.warn('[archive] logs fetch failed, using local seed:', e.message);
+          return SEED.logs.slice();
+        });
+    });
   }
 
   /* ---------------- PUBLIC METRICS (aggregate only) ---------------- */
   function getPublicMetrics() {
-    if (!sbReady) {
-      return Promise.resolve(Object.assign({}, SEED.finance, { connected: false }));
-    }
-    return Promise.all([
-      sb.from('public_metrics').select('*').limit(1),
-      sb.from('public_revenue_monthly').select('*').order('month', { ascending: true }),
-      sb.from('public_milestones').select('*').order('achieved_at', { ascending: true }),
-    ])
-      .then(function (r) {
-        var m = r[0], mo = r[1], mi = r[2];
-        if (m.error) throw m.error;
-        var row = m.data && m.data[0];
-        var metric = row
-          ? mapMetric(row)
-          : {
-              totalRevenue: 0,
-              monthlyRevenue: 0,
-              totalOrders: 0,
-              avgOrderValue: 0,
-              target: CFG.financialTarget,
+    return ready().then(function (ok) {
+      if (!ok) return Object.assign({}, SEED.finance, { connected: false });
+      return Promise.all([
+        sb.from('public_metrics').select('*').limit(1),
+        sb.from('public_revenue_monthly').select('*').order('month', { ascending: true }),
+        sb.from('public_milestones').select('*').order('achieved_at', { ascending: true }),
+      ])
+        .then(function (r) {
+          var m = r[0], mo = r[1], mi = r[2];
+          if (m.error) throw m.error;
+          var row = m.data && m.data[0];
+          var metric = row
+            ? mapMetric(row)
+            : {
+                totalRevenue: 0,
+                monthlyRevenue: 0,
+                totalOrders: 0,
+                avgOrderValue: 0,
+                target: CFG.financialTarget,
+              };
+          metric.connected = true;
+          metric.monthly = (mo.data || []).map(function (x) {
+            return { month: x.month, revenue: Number(x.revenue || 0), orders: Number(x.orders || 0) };
+          });
+          metric.milestones = (mi.data || []).map(function (x) {
+            return {
+              id: x.id,
+              title: x.title,
+              description: x.description || '',
+              achievedAt: x.achieved_at,
+              amount: x.amount != null ? Number(x.amount) : null,
             };
-        metric.connected = true;
-        metric.monthly = (mo.data || []).map(function (x) {
-          return { month: x.month, revenue: Number(x.revenue || 0), orders: Number(x.orders || 0) };
+          });
+          return metric;
+        })
+        .catch(function (e) {
+          console.warn('[archive] metrics fetch failed:', e.message);
+          return Object.assign({}, SEED.finance, { connected: false });
         });
-        metric.milestones = (mi.data || []).map(function (x) {
-          return {
-            id: x.id,
-            title: x.title,
-            description: x.description || '',
-            achievedAt: x.achieved_at,
-            amount: x.amount != null ? Number(x.amount) : null,
-          };
-        });
-        return metric;
-      })
-      .catch(function (e) {
-        console.warn('[archive] metrics fetch failed:', e.message);
-        return Object.assign({}, SEED.finance, { connected: false });
-      });
+    });
   }
 
   /* ---------------- SITE SETTINGS ---------------- */
@@ -677,134 +704,144 @@
       hero_subtitle: 'Full-Stack Developer / Digital Builder / Entrepreneur',
       music_enabled: true,
     };
-    if (!sbReady) return Promise.resolve(def);
-    return sb
-      .from('site_settings')
-      .select('*')
-      .limit(1)
-      .then(function (res) {
-        if (res.error) throw res.error;
-        var row = res.data && res.data[0];
-        if (!row) return def;
-        return Object.assign(def, {
-          public_revenue: row.public_revenue !== false,
-          financial_target: Number(row.financial_target || def.financial_target),
-          availability: row.availability || def.availability,
-          hero_title: row.hero_title || def.hero_title,
-          hero_subtitle: row.hero_subtitle || def.hero_subtitle,
-          music_enabled: row.music_enabled !== false,
-        });
-      })
-      .catch(function () { return def; });
+    return ready().then(function (ok) {
+      if (!ok) return def;
+      return sb
+        .from('site_settings')
+        .select('*')
+        .limit(1)
+        .then(function (res) {
+          if (res.error) throw res.error;
+          var row = res.data && res.data[0];
+          if (!row) return def;
+          return Object.assign(def, {
+            public_revenue: row.public_revenue !== false,
+            financial_target: Number(row.financial_target || def.financial_target),
+            availability: row.availability || def.availability,
+            hero_title: row.hero_title || def.hero_title,
+            hero_subtitle: row.hero_subtitle || def.hero_subtitle,
+            music_enabled: row.music_enabled !== false,
+          });
+        })
+        .catch(function () { return def; });
+    });
   }
 
   /* ---------------- MUSIC ---------------- */
   function getPlaylists() {
-    if (!sbReady) return Promise.resolve(SEED.playlists.map(function (p) { return Object.assign({}, p); }));
-    return Promise.all([
-      sb.from('playlists').select('*').order('position', { ascending: true }),
-      sb.from('tracks').select('*').order('position', { ascending: true }),
-    ])
-      .then(function (r) {
-        if (r[0].error) throw r[0].error;
-        var pls = r[0].data || [];
-        var tracks = r[1].data || [];
-        return pls.map(function (p) {
-          return {
-            id: p.id,
-            name: p.name,
-            slug: p.slug,
-            tracks: tracks
-              .filter(function (t) { return t.playlist_id === p.id; })
-              .map(function (t) {
-                return {
-                  id: t.id,
-                  title: t.title,
-                  artist: t.artist,
-                  album: t.album || '',
-                  src: t.audio_url,
-                  duration: t.duration,
-                };
-              }),
-          };
+    return ready().then(function (ok) {
+      if (!ok) return SEED.playlists.map(function (p) { return Object.assign({}, p); });
+      return Promise.all([
+        sb.from('playlists').select('*').order('position', { ascending: true }),
+        sb.from('tracks').select('*').order('position', { ascending: true }),
+      ])
+        .then(function (r) {
+          if (r[0].error) throw r[0].error;
+          var pls = r[0].data || [];
+          var tracks = r[1].data || [];
+          return pls.map(function (p) {
+            return {
+              id: p.id,
+              name: p.name,
+              slug: p.slug,
+              tracks: tracks
+                .filter(function (t) { return t.playlist_id === p.id; })
+                .map(function (t) {
+                  return {
+                    id: t.id,
+                    title: t.title,
+                    artist: t.artist,
+                    album: t.album || '',
+                    src: t.audio_url,
+                    duration: t.duration,
+                  };
+                }),
+            };
+          });
+        })
+        .catch(function (e) {
+          console.warn('[archive] playlists fetch failed, using local seed:', e.message);
+          return SEED.playlists.map(function (p) { return Object.assign({}, p); });
         });
-      })
-      .catch(function (e) {
-        console.warn('[archive] playlists fetch failed, using local seed:', e.message);
-        return SEED.playlists.map(function (p) { return Object.assign({}, p); });
-      });
+    });
   }
 
   /* ---------------- PROFILE / SKILLS / EXPERIENCE ---------------- */
   function getProfile() {
-    if (!sbReady) return Promise.resolve(SEED.profile);
-    return sb
-      .from('public_profile')
-      .select('*')
-      .limit(1)
-      .then(function (res) {
-        if (res.error) throw res.error;
-        var row = res.data && res.data[0];
-        if (!row) return SEED.profile;
-        return Object.assign({}, SEED.profile, {
-          name: row.full_name || SEED.profile.name,
-          role: row.role || SEED.profile.role,
-          headline: row.headline || SEED.profile.headline,
-          description: row.bio || SEED.profile.description,
-          email: row.email || SEED.profile.email,
-          github: row.github_url || SEED.profile.github,
-          linkedin: row.linkedin_url || SEED.profile.linkedin,
-          portrait: row.avatar_url || SEED.profile.portrait,
-        });
-      })
-      .catch(function () { return SEED.profile; });
+    return ready().then(function (ok) {
+      if (!ok) return SEED.profile;
+      return sb
+        .from('public_profile')
+        .select('*')
+        .limit(1)
+        .then(function (res) {
+          if (res.error) throw res.error;
+          var row = res.data && res.data[0];
+          if (!row) return SEED.profile;
+          return Object.assign({}, SEED.profile, {
+            name: row.full_name || SEED.profile.name,
+            role: row.role || SEED.profile.role,
+            headline: row.headline || SEED.profile.headline,
+            description: row.bio || SEED.profile.description,
+            email: row.email || SEED.profile.email,
+            github: row.github_url || SEED.profile.github,
+            linkedin: row.linkedin_url || SEED.profile.linkedin,
+            portrait: row.avatar_url || SEED.profile.portrait,
+          });
+        })
+        .catch(function () { return SEED.profile; });
+    });
   }
 
   function getSkills() {
-    if (!sbReady) return Promise.resolve(SEED.skills);
-    return sb
-      .from('skills')
-      .select('*')
-      .order('position', { ascending: true })
-      .then(function (res) {
-        if (res.error) throw res.error;
-        var rows = res.data || [];
-        if (!rows.length) return SEED.skills;
-        var groups = {};
-        rows.forEach(function (r) {
-          if (!groups[r.category]) groups[r.category] = [];
-          groups[r.category].push(r.name);
-        });
-        return Object.keys(groups).map(function (g) {
-          return { group: g, icon: 'code-2', items: groups[g] };
-        });
-      })
-      .catch(function () { return SEED.skills; });
+    return ready().then(function (ok) {
+      if (!ok) return SEED.skills;
+      return sb
+        .from('skills')
+        .select('*')
+        .order('position', { ascending: true })
+        .then(function (res) {
+          if (res.error) throw res.error;
+          var rows = res.data || [];
+          if (!rows.length) return SEED.skills;
+          var groups = {};
+          rows.forEach(function (r) {
+            if (!groups[r.category]) groups[r.category] = [];
+            groups[r.category].push(r.name);
+          });
+          return Object.keys(groups).map(function (g) {
+            return { group: g, icon: 'code-2', items: groups[g] };
+          });
+        })
+        .catch(function () { return SEED.skills; });
+    });
   }
 
   function getExperience() {
-    if (!sbReady) return Promise.resolve(SEED.experience);
-    return sb
-      .from('experience')
-      .select('*')
-      .order('sort_order', { ascending: true })
-      .then(function (res) {
-        if (res.error) throw res.error;
-        var rows = res.data || [];
-        if (!rows.length) return SEED.experience;
-        return rows.map(function (r) {
-          return {
-            role: r.role,
-            org: r.organization,
-            location: r.location || '',
-            year: r.period || '',
-            kind: r.kind || '',
-            points: r.highlights || [],
-            technologies: r.technologies || [],
-          };
-        });
-      })
-      .catch(function () { return SEED.experience; });
+    return ready().then(function (ok) {
+      if (!ok) return SEED.experience;
+      return sb
+        .from('experience')
+        .select('*')
+        .order('sort_order', { ascending: true })
+        .then(function (res) {
+          if (res.error) throw res.error;
+          var rows = res.data || [];
+          if (!rows.length) return SEED.experience;
+          return rows.map(function (r) {
+            return {
+              role: r.role,
+              org: r.organization,
+              location: r.location || '',
+              year: r.period || '',
+              kind: r.kind || '',
+              points: r.highlights || [],
+              technologies: r.technologies || [],
+            };
+          });
+        })
+        .catch(function () { return SEED.experience; });
+    });
   }
 
   /* ---------------- REALTIME ---------------- */
@@ -854,6 +891,7 @@
   window.ArchiveData = {
     init: initSupabase,
     isConnected: isConnected,
+    whenReady: ready,
     getClient: function () { return sb; },
     getProjects: getProjects,
     getLogs: getLogs,

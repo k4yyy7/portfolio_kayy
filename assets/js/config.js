@@ -12,8 +12,8 @@ window.ARCHIVE_CONFIG = {
      server-side (Supabase Edge Function / server only).
      You find both at: Supabase Dashboard > Project Settings > API
      ------------------------------------------------------------ */
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseUrl: 'https://yhvrcgscnttzwbnmijla.supabase.co',
+  supabaseAnonKey: 'sb_publishable_TkfvfmebtnGV8Ta-5GhHcg_otJJwMT3',
 
   /* Financial target (Rupiah). Overridable from the admin panel
      via site_settings.financial_target. */

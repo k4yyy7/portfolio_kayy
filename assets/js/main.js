@@ -221,8 +221,11 @@
 
     var connected = D.init();
     if (connected) {
-      D.subscribeRealtime();
-      console.info('[archive] Supabase connected — live data enabled.');
+      D.whenReady().then(function (ok) {
+        if (!ok) return;
+        D.subscribeRealtime();
+        console.info('[archive] Supabase connected — live data enabled.');
+      });
     } else {
       console.info('[archive] Supabase not configured — running in local mode with the built-in archive.');
     }

@@ -413,7 +413,6 @@
     var box = $('panelOutput');
     if (!box) return;
 
-    var connected = D.isConnected();
     var rows = [];
 
     rows.push('<h4>Workspace</h4>');
@@ -422,26 +421,30 @@
     rows.push('<div><b>Open files</b>  ' + state.open.length + '</div>');
     rows.push('<div><b>Active file</b>  ' + esc(state.active) + '</div>');
 
-    rows.push('<h4>Data source</h4>');
-    rows.push('<div><b>Supabase</b>  ' + (connected
-      ? '<span class="ok">connected</span>'
-      : '<span class="warn">not configured</span>') + '</div>');
-    rows.push('<div><b>Mode</b>  ' + (connected ? 'live data' : 'local seed data') + '</div>');
-
-    rows.push('<h4>Content</h4>');
-    Promise.all([
-      D.getProjects(), D.getSkills(), D.getExperience(), D.getLogs(),
-    ]).then(function (r) {
-      rows.push('<div><b>Projects</b>  ' + r[0].length + '</div>');
-      rows.push('<div><b>Skill groups</b>  ' + r[1].length + '</div>');
-      rows.push('<div><b>Experience entries</b>  ' + r[2].length + '</div>');
-      rows.push('<div><b>Log entries</b>  ' + r[3].length + '</div>');
-      rows.push('<h4>Sync</h4>');
-      rows.push('<div><b>Last check</b>  ' + new Date().toLocaleTimeString('id-ID') + '</div>');
-      box.innerHTML = rows.join('');
-    });
-
     box.innerHTML = rows.join('');
+
+    D.whenReady().then(function (connected) {
+      var configured = !!(D.CFG.supabaseUrl && D.CFG.supabaseAnonKey);
+      var source = [];
+      source.push('<h4>Data source</h4>');
+      source.push('<div><b>Supabase</b>  ' + (connected
+        ? '<span class="ok">connected</span>'
+        : '<span class="warn">' + (configured ? 'schema not installed' : 'not configured') + '</span>') + '</div>');
+      source.push('<div><b>Mode</b>  ' + (connected ? 'live data' : 'local seed data') + '</div>');
+
+      return Promise.all([
+        D.getProjects(), D.getSkills(), D.getExperience(), D.getLogs(),
+      ]).then(function (r) {
+        source.push('<h4>Content</h4>');
+        source.push('<div><b>Projects</b>  ' + r[0].length + '</div>');
+        source.push('<div><b>Skill groups</b>  ' + r[1].length + '</div>');
+        source.push('<div><b>Experience entries</b>  ' + r[2].length + '</div>');
+        source.push('<div><b>Log entries</b>  ' + r[3].length + '</div>');
+        source.push('<h4>Sync</h4>');
+        source.push('<div><b>Last check</b>  ' + new Date().toLocaleTimeString('id-ID') + '</div>');
+        box.innerHTML = rows.concat(source).join('');
+      });
+    });
   }
 
   /* ---------------- PROBLEMS (only real ones) ---------------- */
@@ -452,8 +455,14 @@
     var rows = [];
 
     if (!D.isConnected()) {
-      rows.push('<div class="warn">⚠ Supabase is not configured — business figures and admin-managed content fall back to the local seed.</div>');
-      rows.push('<div class="info">Fix: add your project URL and anon key in <b>assets/js/config.js</b>.</div>');
+      var configured = !!(D.CFG.supabaseUrl && D.CFG.supabaseAnonKey);
+      if (configured) {
+        rows.push('<div class="warn">⚠ Supabase is configured but the schema is not installed yet — the workspace is running on the local seed.</div>');
+        rows.push('<div class="info">Fix: run the files in <b>supabase/migrations/</b> in the Supabase SQL Editor, in order.</div>');
+      } else {
+        rows.push('<div class="warn">⚠ Supabase is not configured — business figures and admin-managed content fall back to the local seed.</div>');
+        rows.push('<div class="info">Fix: add your project URL and anon key in <b>assets/js/config.js</b>.</div>');
+      }
     }
 
     // Verify the bundled audio files instead of assuming they are fine.
