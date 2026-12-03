@@ -64,6 +64,19 @@
      2. LOCAL SEED DATA — real content extracted from the
         existing portfolio. Nothing here is invented.
      ========================================================== */
+
+  /* Politeknik IDN Bogor runs the odd semester from September and the even one
+     from March, and semester 1 started in September 2024 — so the number moves
+     on its own on 1 March and 1 September each year. */
+  var SEMESTER_START = { year: 2024, month: 8 }; // month is 0-indexed: 8 = September
+
+  function currentSemester(now) {
+    now = now || new Date();
+    var months = (now.getFullYear() - SEMESTER_START.year) * 12 + (now.getMonth() - SEMESTER_START.month);
+    if (months < 0) months = 0;
+    return 1 + Math.floor(months / 6);
+  }
+
   var SEED = {
     profile: {
       name: 'Naura Khairun Nisa',
@@ -84,7 +97,7 @@
       cohort: '2025',
       school: 'Politeknik IDN Bogor',
       major: 'Software Engineering Technology',
-      semester: 'Semester 4',
+      semester: 'Semester ' + currentSemester(),
       current: [
         'Building digital products.',
         'Managing freelance projects.',
@@ -892,6 +905,7 @@
     init: initSupabase,
     isConnected: isConnected,
     whenReady: ready,
+    semester: currentSemester,
     getClient: function () { return sb; },
     getProjects: getProjects,
     getLogs: getLogs,

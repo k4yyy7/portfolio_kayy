@@ -140,6 +140,9 @@
       var total = Number(m.total_revenue || 0);
       var pct = target > 0 ? Math.min((total / target) * 100, 100) : 0;
 
+      var pubCount = state.projects.filter(function (p) { return p.visibility !== 'private'; }).length;
+      var privCount = state.projects.length - pubCount;
+
       var recent = state.transactions.slice(0, 6).map(function (t) {
         return '<tr>' +
           '<td class="admin-mono">' + esc(t.reference) + '</td>' +
@@ -178,7 +181,8 @@
             '<div class="admin-panel__head"><h3>Activity</h3></div>' +
             '<div class="admin-activity">' +
               '<div class="admin-act"><span class="admin-act__dot"></span>' +
-                '<div><strong>' + state.projects.length + '</strong> project' + (state.projects.length === 1 ? '' : 's') + ' in the vault</div></div>' +
+                '<div><strong>' + state.projects.length + '</strong> project' + (state.projects.length === 1 ? '' : 's') +
+                ' · <strong>' + pubCount + '</strong> public, <strong>' + privCount + '</strong> private</div></div>' +
               '<div class="admin-act"><span class="admin-act__dot"></span>' +
                 '<div><strong>' + state.logs.length + '</strong> builder log entr' + (state.logs.length === 1 ? 'y' : 'ies') + '</div></div>' +
               '<div class="admin-act"><span class="admin-act__dot"></span>' +

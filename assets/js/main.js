@@ -116,7 +116,7 @@
     if (cohortEl) cohortEl.textContent = p.cohort;
 
     var semEl = $('factSemester');
-    if (semEl) semEl.textContent = p.semester;
+    if (semEl) semEl.textContent = 'Semester ' + D.semester();
 
     var mailEl = $('aboutEmail');
     if (mailEl) {

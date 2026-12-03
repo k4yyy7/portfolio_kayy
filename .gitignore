@@ -5,6 +5,7 @@
 .shot-*.png
 .ws-*.png
 qa/screenshot-*.png
+qa/admin-*.png
 
 # Dependencies (the site is static, no build step)
 node_modules/
