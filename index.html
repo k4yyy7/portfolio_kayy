@@ -774,7 +774,8 @@
 <button class="bizcard-fab" id="bizCardFab" type="button" aria-label="Open business card"><i data-lucide="credit-card"></i></button>
 
 <!-- Floating mini control dock: the player and the auto-scroll tour live
-     here as icons, and only open into their full interface on demand. -->
+     here as icons, and only open into their full interface on demand.
+     One card, one set of buttons — the player unfolds to the right of it. -->
 <div class="minidock" id="miniDock" role="group" aria-label="Floating controls">
   <button class="minidock__btn minidock__btn--music" id="dockMusic" type="button" aria-label="Show music player" aria-expanded="false" title="Music player">
     <i data-lucide="music"></i>
@@ -782,6 +783,9 @@
   <button class="minidock__btn minidock__btn--auto" id="dockAuto" type="button" aria-label="Start auto explore" aria-pressed="false" title="Auto explore">
     <i data-lucide="mouse-pointer-click"></i>
     <span class="minidock__progress" aria-hidden="true"><span class="minidock__progress-bar" id="dockAutoBar"></span></span>
+  </button>
+  <button class="minidock__toggle" id="dockToggle" type="button" aria-label="Collapse the dock" aria-expanded="true" title="Collapse the dock">
+    <i data-lucide="chevron-up"></i>
   </button>
 </div>
 

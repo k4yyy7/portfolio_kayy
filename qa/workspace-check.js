@@ -282,6 +282,7 @@ function log(label, obj) { console.log(label + ': ' + JSON.stringify(obj)); }
       musicLabel: document.getElementById('dockMusic').getAttribute('aria-label'),
       musicExpanded: document.getElementById('dockMusic').getAttribute('aria-expanded'),
       autoPressed: document.getElementById('dockAuto').getAttribute('aria-pressed'),
+      toggleLabel: document.getElementById('dockToggle').getAttribute('aria-label'),
       left: Math.round(r.left),
       hasText: d.textContent.trim().length > 0,
     };
@@ -290,6 +291,26 @@ function log(label, obj) { console.log(label + ': ' + JSON.stringify(obj)); }
   ok('mini dock shows the two icon buttons', dock.exists && dock.buttons === 2, dock);
   ok('dock buttons carry aria labels', !!dock.musicLabel && !!dock.autoPressed, dock);
   ok('dock is icon only, without text labels', dock.hasText === false, dock);
+  ok('dock carries a collapse control', !!dock.toggleLabel, dock);
+
+  /* the dock folds down to its expand button and back */
+  await page.click('#dockToggle');
+  await page.waitForTimeout(500);
+  const collapsed = await page.evaluate(() => ({
+    collapsed: document.getElementById('miniDock').classList.contains('is-collapsed'),
+    label: document.getElementById('dockToggle').getAttribute('aria-label'),
+    expanded: document.getElementById('dockToggle').getAttribute('aria-expanded'),
+    autoOpacity: getComputedStyle(document.getElementById('dockAuto')).opacity,
+  }));
+  log('DOCK COLLAPSED', collapsed);
+  ok('dock collapses to a single control', collapsed.collapsed === true && collapsed.autoOpacity === '0', collapsed);
+  await page.click('#dockToggle');
+  await page.waitForTimeout(500);
+  const reopened = await page.evaluate(() => ({
+    collapsed: document.getElementById('miniDock').classList.contains('is-collapsed'),
+    label: document.getElementById('dockToggle').getAttribute('aria-label'),
+  }));
+  ok('dock expands again', reopened.collapsed === false, reopened);
 
   /* radio: hidden until the dock button opens it */
   const radioClosed = await page.evaluate(() => ({
@@ -308,12 +329,28 @@ function log(label, obj) { console.log(label + ': ' + JSON.stringify(obj)); }
     bottom: Math.round(document.getElementById('radio').getBoundingClientRect().bottom),
     statusTop: Math.round(document.getElementById('statusbar').getBoundingClientRect().top),
     expanded: document.getElementById('dockMusic').getAttribute('aria-expanded'),
+    left: Math.round(document.getElementById('radio').getBoundingClientRect().left),
+    dockRight: Math.round(document.getElementById('miniDock').getBoundingClientRect().right),
   }));
   log('RADIO', radio);
   ok('dock opens the radio player', radio.visible === true, radio);
   ok('radio opens with its playlists', radio.playlists > 0 && radio.paneLists > 0, radio);
   ok('radio sits above the status bar', radio.bottom <= radio.statusTop + 2, radio);
   ok('dock button reports the expanded state', radio.expanded === 'true', radio);
+  ok('the player opens beside the dock', radio.left > radio.dockRight, radio);
+
+  /* the playlists and the queue open from the player itself */
+  await page.click('#radioExpandBtn');
+  await page.waitForTimeout(700);
+  const radioFull = await page.evaluate(() => ({
+    expanded: document.getElementById('radio').classList.contains('is-expanded'),
+    height: Math.round(document.getElementById('radio').getBoundingClientRect().height),
+    queues: document.querySelectorAll('#radioQueue .radio__qitem').length,
+  }));
+  log('RADIO EXPANDED', radioFull);
+  ok('the player reveals the playlists and the queue', radioFull.expanded === true && radioFull.queues > 0, radioFull);
+  await page.click('#radioExpandBtn');
+  await page.waitForTimeout(500);
 
   await page.click('#radioCloseBtn');
   await page.waitForTimeout(600);

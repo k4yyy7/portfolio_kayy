@@ -146,6 +146,33 @@
     });
   }
 
+  /* ---------------- MINI CONTROL DOCK ---------------- */
+  /* The dock folds down to its expand button, so the floating controls
+     take up as little room as possible when they are not needed. */
+  function initDock() {
+    var dock = document.getElementById('miniDock');
+    var btn = document.getElementById('dockToggle');
+    if (!dock || !btn) return;
+
+    function setIcon(name) {
+      var ico = btn.querySelector('svg');
+      if (ico) ico.remove();
+      var holder = document.createElement('i');
+      holder.setAttribute('data-lucide', name);
+      btn.insertBefore(holder, btn.firstChild);
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    btn.addEventListener('click', function () {
+      var collapsed = dock.classList.toggle('is-collapsed');
+      var label = collapsed ? 'Expand the dock' : 'Collapse the dock';
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+      setIcon(collapsed ? 'chevron-down' : 'chevron-up');
+    });
+  }
+
   /* ---------------- TOASTS ---------------- */
   function toast(msg, kind) {
     var stack = document.getElementById('toastStack');
@@ -361,6 +388,7 @@
     initConn();
     initCopy();
     initPalette();
+    initDock();
   }
 
   if (document.readyState === 'loading') {

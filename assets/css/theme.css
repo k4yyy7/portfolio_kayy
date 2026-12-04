@@ -47,6 +47,12 @@
   --tabbar-h: 38px;
   --statusbar-h: 26px;
 
+  /* Floating mini control dock: the music player and the tour share it,
+     and the player unfolds to the right of it. */
+  --dock-left: 22px;
+  --dock-w: 52px;
+  --dock-bottom: 170px;
+
   /* Motion */
   --ease:      cubic-bezier(0.4, 0, 0.2, 1);
   --ease-out:  cubic-bezier(0.16, 1, 0.3, 1);

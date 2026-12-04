@@ -351,7 +351,9 @@
   function openPanel() {
     if (!els.root || state.open) return;
     state.open = true;
-    els.root.classList.add('is-visible', 'is-expanded');
+    // The player opens as the slim bar that sits next to the dock; the
+    // playlists and the queue are one click away on the expand button.
+    els.root.classList.add('is-visible');
     setDocked(false);
     syncLayout();
     updateDockButton();
@@ -578,7 +580,7 @@
     toggleExpand: function () {
       if (!els.root) return;
       // With the player hidden, expanding means opening it.
-      if (!state.open) { openPanel(); return; }
+      if (!state.open) { openPanel(); els.root.classList.add('is-expanded'); setTimeout(syncLayout, 480); return; }
       els.root.classList.toggle('is-expanded');
       setTimeout(syncLayout, 480);
     },

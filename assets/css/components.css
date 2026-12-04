@@ -1034,42 +1034,84 @@
 
 /* ============================================================
    FLOATING MINI CONTROL DOCK
-   The music player and the auto-scroll tour are only icons by
-   default; each one opens into its full interface on demand.
+   One card holds the music player and the auto-scroll tour.
+   Both are icons by default; the player unfolds to the right of
+   the dock, the tour only ever shows its own button.
    ============================================================ */
 .minidock {
   position: fixed;
-  left: 22px;
-  bottom: calc(var(--radio-h, 0px) + var(--statusbar-h, 0px) + var(--panel-h, 0px) + 170px);
+  left: var(--dock-left, 22px);
+  bottom: calc(var(--statusbar-h, 0px) + var(--panel-h, 0px) + var(--dock-bottom, 170px));
   z-index: 320;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 6px;
   padding: 6px;
   background: rgba(16, 16, 16, 0.72);
   backdrop-filter: blur(18px) saturate(130%);
   -webkit-backdrop-filter: blur(18px) saturate(130%);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 10px;
   box-shadow: 0 18px 40px rgba(1, 4, 9, 0.6);
 }
 .minidock__btn {
   position: relative;
   width: 38px;
   height: 38px;
+  max-height: 38px;
   display: grid;
   place-items: center;
+  overflow: hidden;
   border-radius: 10px;
   color: var(--text-2);
   background: transparent;
-  transition: background 0.25s var(--ease), color 0.25s var(--ease), transform 0.25s var(--ease);
+  transition: background 0.25s var(--ease), color 0.25s var(--ease),
+              transform 0.25s var(--ease), max-height 0.3s var(--ease),
+              opacity 0.25s var(--ease);
 }
 .minidock__btn:hover { background: var(--surface-2); color: var(--text); }
 .minidock__btn:active { transform: scale(0.94); }
 .minidock__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .minidock__btn svg { width: 17px; height: 17px; }
-.minidock__btn.is-active { background: var(--white); color: var(--black); }
-.minidock__btn.is-active:hover { background: var(--white); color: var(--black); }
+
+/* The active state is a blue accent, not a white tile, so an open
+   control still reads as part of the one dock. */
+.minidock__btn.is-active {
+  color: var(--accent);
+  background: rgba(88, 166, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(88, 166, 255, 0.32);
+}
+.minidock__btn.is-active:hover {
+  color: var(--accent);
+  background: rgba(88, 166, 255, 0.18);
+}
+
+/* The dock can be folded away to a single small button. */
+.minidock__toggle {
+  width: 38px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  border-top: 1px solid var(--border-soft);
+  transition: color 0.25s var(--ease), max-height 0.3s var(--ease),
+              opacity 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+.minidock__toggle:hover { color: var(--text); }
+.minidock__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.minidock__toggle svg { width: 14px; height: 14px; }
+
+.minidock.is-collapsed { padding: 5px; gap: 0; }
+.minidock.is-collapsed .minidock__btn {
+  max-height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.minidock.is-collapsed .minidock__toggle {
+  border-top-color: transparent;
+  height: 22px;
+}
 
 /* The tour progress lives in the button itself, so no panel is needed. */
 .minidock__progress {
@@ -1089,23 +1131,24 @@
   background: var(--accent);
   transition: width 0.4s var(--ease);
 }
-.minidock__btn.is-active .minidock__progress-bar { background: var(--black); }
+.minidock__btn.is-active .minidock__progress-bar { background: var(--accent); }
 
 /* ============================================================
-   CODING RADIO — persistent mini player
+   CODING RADIO — the player unfolds from the dock
    ============================================================ */
 .radio {
   position: fixed;
-  left: 50%;
-  bottom: 18px;
-  transform: translateX(-50%) translateY(140%);
+  /* It opens to the right of the dock and shares the dock's lower edge,
+     so the dock and the player read as one floating control. */
+  left: calc(var(--dock-left, 22px) + var(--dock-w, 52px) + 10px);
+  bottom: calc(var(--statusbar-h, 0px) + var(--panel-h, 0px) + var(--dock-bottom, 170px));
   z-index: 160;
-  width: min(920px, calc(100vw - 32px));
+  width: min(720px, calc(100vw - var(--dock-left, 22px) - var(--dock-w, 52px) - 32px));
   background: rgba(16, 16, 16, 0.94);
   backdrop-filter: blur(22px) saturate(120%);
   -webkit-backdrop-filter: blur(22px) saturate(120%);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: 10px;
   box-shadow: 0 24px 60px rgba(0,0,0,0.7);
   transition: transform 0.55s var(--ease-out), opacity 0.35s var(--ease);
   overflow: hidden;
@@ -1113,35 +1156,29 @@
      where a sliver of it would still sit above the bottom edge. */
   opacity: 0;
   pointer-events: none;
+  transform: translateX(-26px);
+  transform-origin: left bottom;
 }
-.radio.is-visible { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
+.radio.is-visible { transform: translateX(0); opacity: 1; pointer-events: auto; }
 
 /* Docked state: the reader scrolls down through a section, so the player
    slides almost entirely out of the viewport and only leaves a grab strip
    at the bottom edge. Scrolling up, or moving the pointer over the strip,
    brings it back. */
 .radio.is-docked {
-  transform: translateX(-50%) translateY(calc(100% + 4px));
+  transform: translateX(0) translateY(calc(var(--radio-h, 0px) + var(--statusbar-h, 0px) + var(--panel-h, 0px) + var(--dock-bottom, 170px) - 24px));
 }
 .radio.is-docked::after {
   content: '';
   position: absolute;
   top: 0;
-  left: 50%;
+  left: 14px;
   width: 34px;
   height: 3px;
-  margin-left: -17px;
   border-radius: 0 0 2px 2px;
   background: var(--muted);
 }
 .radio.is-docked:hover::after { background: var(--text); }
-
-/* While the player is on screen, the floating buttons move up so the
-   player never covers them. --radio-h is the measured player height. */
-body.has-radio .to-top,
-body.has-radio .bizcard-fab {
-  bottom: calc(var(--radio-h, 0px) + 34px);
-}
 
 .radio__main {
   display: grid;

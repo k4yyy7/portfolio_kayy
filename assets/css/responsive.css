@@ -8,21 +8,20 @@
    RADIO + FLOATING UI (anchored to the status bar)
    ============================================================ */
 /* The player and the floating buttons float above the status bar, and above
-   the bottom panel whenever it is open. */
-.radio { bottom: calc(var(--statusbar-h) + var(--panel-h, 0px) + 10px); }
+   the bottom panel whenever it is open. The player itself hangs off the
+   mini dock on the left, so it never needs a rule of its own here. */
 body.has-radio { padding-bottom: 0; }
-body.has-radio .to-top { bottom: calc(var(--radio-h, 0px) + var(--statusbar-h) + var(--panel-h, 0px) + 34px); }
 .to-top, .bizcard-fab { z-index: 170; }
 .to-top { bottom: calc(var(--statusbar-h) + var(--panel-h, 0px) + 16px); }
 
 /* The business card button lives at the bottom of the activity rail, so it
    is parked above the rail's last icon. The mini control dock sits above it. */
-.bizcard-fab { bottom: calc(var(--radio-h, 0px) + var(--statusbar-h, 0px) + var(--panel-h, 0px) + 116px); }
+.bizcard-fab { bottom: calc(var(--statusbar-h, 0px) + var(--panel-h, 0px) + 116px); }
 
 /* The player floats over the editor, so each pane keeps its last row of
    content clear of it instead of hiding it behind the player. */
-body.has-radio .pane { padding-bottom: calc(var(--radio-h, 0px) + 1.6rem); }
-body.has-radio .pane--hero { padding-bottom: calc(var(--radio-h, 0px) + 1rem); }
+body.has-radio .pane { padding-bottom: calc(var(--radio-h, 0px) + var(--dock-bottom, 170px) + 1.6rem); }
+body.has-radio .pane--hero { padding-bottom: calc(var(--radio-h, 0px) + var(--dock-bottom, 170px) + 1rem); }
 
 /* ============================================================
    ≥1200 — the full shell (default styles already cover this)
@@ -160,7 +159,14 @@ body.has-radio .pane--hero { padding-bottom: calc(var(--radio-h, 0px) + 1rem); }
   .statusbar__item:nth-child(4),
   .statusbar__item:nth-child(5) { display: none; }
 
-  .radio { width: calc(100vw - 16px); left: 8px; transform: translateY(140%); }
+  /* On a phone the player has no room beside the dock, so it becomes a
+     bottom sheet again and slides up from the bottom edge. */
+  .radio {
+    width: calc(100vw - 16px);
+    left: 8px;
+    bottom: calc(var(--statusbar-h) + var(--panel-h, 0px) + 10px);
+    transform: translateY(140%);
+  }
   .radio.is-visible { transform: translateY(0); }
   .radio.is-docked { transform: translateY(calc(100% + 4px)); }
   /* A compact bar on a phone: art, track and playback only, so it covers
@@ -178,12 +184,15 @@ body.has-radio .pane--hero { padding-bottom: calc(var(--radio-h, 0px) + 1rem); }
   .bizcard-fab { left: 12px; bottom: calc(var(--radio-h, 0px) + var(--statusbar-h) + var(--panel-h, 0px) + 16px); }
   .bizcard-fab svg, .to-top svg { width: 15px; height: 15px; }
   body.has-radio .to-top { bottom: calc(var(--radio-h, 0px) + var(--statusbar-h) + var(--panel-h, 0px) + 12px); }
+  body.has-radio .pane,
+  body.has-radio .pane--hero { padding-bottom: calc(var(--radio-h, 0px) + 1.6rem); }
 
   /* On a phone the activity rail is a strip at the top, so the dock can sit
      low in the corner. */
   .minidock { left: 12px; bottom: calc(var(--radio-h, 0px) + var(--statusbar-h) + var(--panel-h, 0px) + 62px); padding: 5px; gap: 5px; }
-  .minidock__btn { width: 34px; height: 34px; }
+  .minidock__btn { width: 34px; height: 34px; max-height: 34px; }
   .minidock__btn svg { width: 16px; height: 16px; }
+  .minidock__toggle { width: 34px; height: 22px; }
 }
 
 /* ============================================================
