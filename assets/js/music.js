@@ -29,6 +29,7 @@
     failed: false,
     failedSkipped: {},
     playlistSig: null,
+    open: false,
   };
 
   var audio = null;
@@ -284,10 +285,11 @@
   function playIndex(i) { load(i, true); }
 
   function toggle() {
-    if (!audio) { load(state.index < 0 ? 0 : state.index, true); return; }
+    if (!audio) { openPanel(); load(state.index < 0 ? 0 : state.index, true); return; }
     if (state.playing) { audio.pause(); }
     else {
-      if (!audio.src) { load(state.index < 0 ? 0 : state.index, true); return; }
+      if (!audio.src) { openPanel(); load(state.index < 0 ? 0 : state.index, true); return; }
+      openPanel();
       attemptPlay();
     }
   }
@@ -332,6 +334,39 @@
     if (audio) audio.volume = state.volume;
     if (els.vol) els.vol.value = String(state.volume);
     save();
+  }
+
+  /* ---------------- PANEL ---------------- */
+  /* The player hides behind one icon in the floating mini dock. Opening it
+     brings back the whole original interface, playlists and queue included. */
+  function updateDockButton() {
+    var btn = $('dockMusic');
+    if (!btn) return;
+    btn.classList.toggle('is-active', state.open);
+    btn.setAttribute('aria-expanded', state.open ? 'true' : 'false');
+    btn.setAttribute('aria-label', state.open ? 'Hide music player' : 'Show music player');
+    btn.setAttribute('title', state.open ? 'Hide music player' : 'Music player');
+  }
+
+  function openPanel() {
+    if (!els.root || state.open) return;
+    state.open = true;
+    els.root.classList.add('is-visible', 'is-expanded');
+    setDocked(false);
+    syncLayout();
+    updateDockButton();
+  }
+
+  function closePanel() {
+    if (!els.root || !state.open) return;
+    state.open = false;
+    els.root.classList.remove('is-visible', 'is-expanded', 'is-docked');
+    syncLayout();
+    updateDockButton();
+  }
+
+  function togglePanel() {
+    state.open ? closePanel() : openPanel();
   }
 
   /* ---------------- LAYOUT ---------------- */
@@ -422,6 +457,7 @@
     els.playlists = $('radioPlaylists');
     els.queue = $('radioQueue');
     els.expand = $('radioExpandBtn');
+    els.close = $('radioCloseBtn');
 
     loadSaved();
     renderWave();
@@ -463,6 +499,16 @@
         // The expanded panel is taller; re-measure once the height settles.
         setTimeout(syncLayout, 480);
       });
+    }
+    if (els.close) {
+      els.close.addEventListener('click', closePanel);
+    }
+
+    // The mini dock button opens and closes the player.
+    var dockBtn = $('dockMusic');
+    if (dockBtn) {
+      dockBtn.addEventListener('click', togglePanel);
+      updateDockButton();
     }
 
     document.addEventListener('keydown', function (e) {
@@ -511,8 +557,9 @@
       else if (tracks.length) load(0, false);
       else renderNowPlaying();
 
-      // Reveal the player once there is something to play.
-      els.root.classList.add('is-visible');
+      // The player only shows once it is opened from the dock; until then it
+      // stays out of the way.
+      els.root.classList.toggle('is-visible', state.open);
       dock.y = window.scrollY || window.pageYOffset || 0;
       syncLayout();
     });
@@ -525,8 +572,15 @@
     toggle: toggle,
     next: next,
     prev: prev,
+    open: openPanel,
+    close: closePanel,
+    togglePanel: togglePanel,
     toggleExpand: function () {
-      if (els.root) els.root.classList.toggle('is-expanded');
+      if (!els.root) return;
+      // With the player hidden, expanding means opening it.
+      if (!state.open) { openPanel(); return; }
+      els.root.classList.toggle('is-expanded');
+      setTimeout(syncLayout, 480);
     },
     state: state,
   };

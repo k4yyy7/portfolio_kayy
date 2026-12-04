@@ -252,6 +252,11 @@
       window.ArchiveProjects.setCategory(f.category);
     }
 
+    // The Coding Radio pane is about the player, so it comes out of the dock.
+    if (f.pane === 'radioPane' && window.ArchiveRadio && window.ArchiveRadio.open) {
+      window.ArchiveRadio.open();
+    }
+
     if (window.ArchiveUI && window.ArchiveUI.initReveal) window.ArchiveUI.initReveal(target);
 
     state.active = path;

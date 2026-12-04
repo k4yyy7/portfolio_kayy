@@ -11,10 +11,13 @@
    the bottom panel whenever it is open. */
 .radio { bottom: calc(var(--statusbar-h) + var(--panel-h, 0px) + 10px); }
 body.has-radio { padding-bottom: 0; }
-body.has-radio .to-top,
-body.has-radio .bizcard-fab { bottom: calc(var(--radio-h, 0px) + var(--statusbar-h) + var(--panel-h, 0px) + 34px); }
+body.has-radio .to-top { bottom: calc(var(--radio-h, 0px) + var(--statusbar-h) + var(--panel-h, 0px) + 34px); }
 .to-top, .bizcard-fab { z-index: 170; }
-.to-top, .bizcard-fab { bottom: calc(var(--statusbar-h) + var(--panel-h, 0px) + 16px); }
+.to-top { bottom: calc(var(--statusbar-h) + var(--panel-h, 0px) + 16px); }
+
+/* The business card button lives at the bottom of the activity rail, so it
+   is parked above the rail's last icon. The mini control dock sits above it. */
+.bizcard-fab { bottom: calc(var(--radio-h, 0px) + var(--statusbar-h, 0px) + var(--panel-h, 0px) + 116px); }
 
 /* The player floats over the editor, so each pane keeps its last row of
    content clear of it instead of hiding it behind the player. */
@@ -172,13 +175,15 @@ body.has-radio .pane--hero { padding-bottom: calc(var(--radio-h, 0px) + 1rem); }
   /* The floating buttons shrink and sit closer to the player so they never
      cover the content above it. */
   .bizcard-fab, .to-top { width: 38px; height: 38px; }
-  .bizcard-fab { left: 12px; }
+  .bizcard-fab { left: 12px; bottom: calc(var(--radio-h, 0px) + var(--statusbar-h) + var(--panel-h, 0px) + 16px); }
   .bizcard-fab svg, .to-top svg { width: 15px; height: 15px; }
-  body.has-radio .to-top,
-  body.has-radio .bizcard-fab { bottom: calc(var(--radio-h, 0px) + var(--statusbar-h) + var(--panel-h, 0px) + 12px); }
+  body.has-radio .to-top { bottom: calc(var(--radio-h, 0px) + var(--statusbar-h) + var(--panel-h, 0px) + 12px); }
 
-  .autopilot { right: 12px; bottom: calc(var(--statusbar-h) + var(--panel-h, 0px) + var(--radio-h, 0px) + 12px); }
-  .autopilot__track { width: 60px; }
+  /* On a phone the activity rail is a strip at the top, so the dock can sit
+     low in the corner. */
+  .minidock { left: 12px; bottom: calc(var(--radio-h, 0px) + var(--statusbar-h) + var(--panel-h, 0px) + 62px); padding: 5px; gap: 5px; }
+  .minidock__btn { width: 34px; height: 34px; }
+  .minidock__btn svg { width: 16px; height: 16px; }
 }
 
 /* ============================================================

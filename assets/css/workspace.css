@@ -750,41 +750,8 @@ body.app {
 /* ============================================================
    9. AUTO EXPLORE
    ============================================================ */
-.autopilot {
-  position: fixed;
-  right: 18px;
-  bottom: calc(var(--statusbar-h) + var(--panel-h, 0px) + var(--radio-h, 0px) + 18px);
-  z-index: 320;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.5rem 0.6rem 0.5rem 0.9rem;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  box-shadow: 0 18px 40px rgba(1, 4, 9, 0.6);
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.1em;
-  color: var(--text-2);
-}
-.autopilot__track {
-  width: 90px; height: 3px;
-  background: var(--border);
-  border-radius: 2px;
-  overflow: hidden;
-}
-.autopilot__bar { height: 100%; width: 0; background: var(--accent); transition: width 0.4s var(--ease); }
-.autopilot__btn {
-  width: 24px; height: 24px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: var(--text-2);
-  transition: background 0.15s var(--ease), color 0.15s var(--ease);
-}
-.autopilot__btn:hover { background: var(--surface-3); color: var(--text); }
-.autopilot__btn svg { width: 13px; height: 13px; }
+/* The tour is driven by one button in the floating mini dock, so its
+   styles live with the dock in components.css. */
 
 /* ============================================================
    10. MISC

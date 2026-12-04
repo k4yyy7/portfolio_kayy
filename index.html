@@ -447,8 +447,8 @@
               <div class="eyebrow" data-reveal><span class="eyebrow__index">06</span> Coding Radio</div>
               <h2 class="h-sec" data-reveal>Soundtrack <em>For The Build.</em></h2>
               <p class="h-sub" data-reveal>
-                Playlists that play while the code compiles. The player stays docked at the bottom
-                of the workspace — pick a playlist here and it keeps playing as you move between files.
+                Playlists that play while the code compiles. Open the player from the dock on the
+                left — pick a playlist here and it keeps playing as you move between files.
               </p>
             </div>
             <div class="pane__hint">music/coding-radio.js</div>
@@ -773,6 +773,18 @@
 <button class="to-top" id="toTop" type="button" aria-label="Scroll pane to top"><i data-lucide="chevron-up"></i></button>
 <button class="bizcard-fab" id="bizCardFab" type="button" aria-label="Open business card"><i data-lucide="credit-card"></i></button>
 
+<!-- Floating mini control dock: the player and the auto-scroll tour live
+     here as icons, and only open into their full interface on demand. -->
+<div class="minidock" id="miniDock" role="group" aria-label="Floating controls">
+  <button class="minidock__btn minidock__btn--music" id="dockMusic" type="button" aria-label="Show music player" aria-expanded="false" title="Music player">
+    <i data-lucide="music"></i>
+  </button>
+  <button class="minidock__btn minidock__btn--auto" id="dockAuto" type="button" aria-label="Start auto explore" aria-pressed="false" title="Auto explore">
+    <i data-lucide="mouse-pointer-click"></i>
+    <span class="minidock__progress" aria-hidden="true"><span class="minidock__progress-bar" id="dockAutoBar"></span></span>
+  </button>
+</div>
+
 <!-- ============ CODING RADIO ============ -->
 <div class="radio" id="radio" role="region" aria-label="Coding radio player">
   <div class="radio__main">
@@ -789,6 +801,7 @@
       <button class="radio__btn" id="radioNext" type="button" title="Next"><i data-lucide="skip-forward"></i></button>
       <button class="radio__btn radio__btn--repeat" id="radioRepeat" type="button" title="Repeat: all"><i data-lucide="repeat"></i></button>
       <button class="radio__btn radio__btn--expand" id="radioExpandBtn" type="button" title="Expand player"><i data-lucide="list-music"></i></button>
+      <button class="radio__btn radio__btn--close" id="radioCloseBtn" type="button" title="Close player" aria-label="Close player"><i data-lucide="x"></i></button>
     </div>
     <div class="radio__time"><span id="radioCur">0:00</span> / <span id="radioDur">0:00</span></div>
     <div class="radio__vol">

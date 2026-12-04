@@ -1033,6 +1033,65 @@
 .palette__empty { padding: 1.6rem; text-align: center; color: var(--muted); font-size: 0.85rem; }
 
 /* ============================================================
+   FLOATING MINI CONTROL DOCK
+   The music player and the auto-scroll tour are only icons by
+   default; each one opens into its full interface on demand.
+   ============================================================ */
+.minidock {
+  position: fixed;
+  left: 22px;
+  bottom: calc(var(--radio-h, 0px) + var(--statusbar-h, 0px) + var(--panel-h, 0px) + 170px);
+  z-index: 320;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  background: rgba(16, 16, 16, 0.72);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(1, 4, 9, 0.6);
+}
+.minidock__btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--text-2);
+  background: transparent;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease), transform 0.25s var(--ease);
+}
+.minidock__btn:hover { background: var(--surface-2); color: var(--text); }
+.minidock__btn:active { transform: scale(0.94); }
+.minidock__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.minidock__btn svg { width: 17px; height: 17px; }
+.minidock__btn.is-active { background: var(--white); color: var(--black); }
+.minidock__btn.is-active:hover { background: var(--white); color: var(--black); }
+
+/* The tour progress lives in the button itself, so no panel is needed. */
+.minidock__progress {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  bottom: 5px;
+  height: 2px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.minidock__progress-bar {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width 0.4s var(--ease);
+}
+.minidock__btn.is-active .minidock__progress-bar { background: var(--black); }
+
+/* ============================================================
    CODING RADIO — persistent mini player
    ============================================================ */
 .radio {
@@ -1048,10 +1107,14 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: 0 24px 60px rgba(0,0,0,0.7);
-  transition: transform 0.55s var(--ease-out);
+  transition: transform 0.55s var(--ease-out), opacity 0.35s var(--ease);
   overflow: hidden;
+  /* Hidden means hidden: sliding the player down is not enough on a phone,
+     where a sliver of it would still sit above the bottom edge. */
+  opacity: 0;
+  pointer-events: none;
 }
-.radio.is-visible { transform: translateX(-50%) translateY(0); }
+.radio.is-visible { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
 
 /* Docked state: the reader scrolls down through a section, so the player
    slides almost entirely out of the viewport and only leaves a grab strip
@@ -1307,7 +1370,7 @@ body.has-radio .bizcard-fab {
    ============================================================ */
 .bizcard-fab {
   position: fixed;
-  left: 22px; bottom: 22px;
+  left: 22px;
   z-index: 155;
   width: 46px; height: 46px;
   border: 1px solid var(--border);

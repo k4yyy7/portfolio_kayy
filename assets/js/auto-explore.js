@@ -29,45 +29,38 @@
   var DWELL = 5200;
   var PROJECT_DWELL = 3800;
 
-  var pill, label, bar, playBtn, timer = null, index = -1, running = false;
+  var btn, bar, timer = null, index = -1, running = false;
 
   function $(id) { return document.getElementById(id); }
 
+  /* The tour is driven by one button in the floating mini dock. It carries
+     the progress of the tour and nothing else — no panel, no labels. */
   function build() {
-    pill = document.createElement('div');
-    pill.className = 'autopilot';
-    pill.innerHTML =
-      '<span class="autopilot__label">AUTO EXPLORE</span>' +
-      '<span class="autopilot__track"><span class="autopilot__bar"></span></span>' +
-      '<button class="autopilot__btn" type="button" aria-label="Start auto explore"><i data-lucide="play"></i></button>' +
-      '<button class="autopilot__btn" type="button" aria-label="Stop auto explore"><i data-lucide="x"></i></button>';
-    document.body.appendChild(pill);
+    btn = $('dockAuto');
+    bar = $('dockAutoBar');
+    if (!btn) return;
 
-    label = pill.querySelector('.autopilot__label');
-    bar = pill.querySelector('.autopilot__bar');
-    playBtn = pill.querySelectorAll('.autopilot__btn')[0];
-
-    playBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      running ? pause() : start();
-    });
-    pill.querySelectorAll('.autopilot__btn')[1].addEventListener('click', function (e) {
-      e.stopPropagation();
-      stop();
-    });
-    pill.addEventListener('click', function () {
-      running ? pause() : start();
+    btn.addEventListener('click', function () {
+      running ? stop() : start();
     });
 
     if (window.lucide) window.lucide.createIcons();
-    setLabel('AUTO EXPLORE');
+    setLabel('Start auto explore');
   }
 
-  function setLabel(t) { if (label) label.textContent = t; }
+  function setLabel(t) {
+    if (!btn) return;
+    // The label is a tooltip: the button itself stays an icon only.
+    btn.setAttribute('title', t);
+  }
 
   function setIcon(name) {
-    if (!playBtn) return;
-    playBtn.innerHTML = '<i data-lucide="' + name + '"></i>';
+    if (!btn) return;
+    var ico = btn.querySelector('svg');
+    if (ico) ico.remove();
+    var holder = document.createElement('i');
+    holder.setAttribute('data-lucide', name);
+    btn.insertBefore(holder, btn.firstChild);
     if (window.lucide) window.lucide.createIcons();
   }
 
@@ -123,16 +116,26 @@
     running = true;
     index = -1;
     progress(0);
-    setIcon('pause');
-    setLabel('EXPLORING…');
+    setIcon('square');
+    setLabel('Stop auto explore');
+    if (btn) {
+      btn.classList.add('is-active');
+      btn.setAttribute('aria-pressed', 'true');
+      btn.setAttribute('aria-label', 'Stop auto explore');
+    }
     timer = setTimeout(step, 600);
   }
 
   function pause() {
     running = false;
     clearTimeout(timer);
-    setIcon('play');
-    setLabel('PAUSED');
+    setIcon('mouse-pointer-click');
+    setLabel('Start auto explore');
+    if (btn) {
+      btn.classList.remove('is-active');
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('aria-label', 'Start auto explore');
+    }
   }
 
   function stop(finished) {
@@ -141,8 +144,13 @@
     index = -1;
     // A project detail may still be open when the tour is stopped.
     if (window.ArchiveProjects && window.ArchiveProjects.close) window.ArchiveProjects.close();
-    setIcon('play');
-    setLabel(finished ? 'EXPLORE DONE' : 'AUTO EXPLORE');
+    setIcon('mouse-pointer-click');
+    setLabel(finished ? 'Explore done' : 'Start auto explore');
+    if (btn) {
+      btn.classList.remove('is-active');
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('aria-label', 'Start auto explore');
+    }
     progress(finished ? 100 : 0);
   }
 

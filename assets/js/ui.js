@@ -255,7 +255,7 @@
       { label: 'Toggle bottom panel', icon: 'panel-bottom', kbd: 'Ctrl J', action: function () { close(); if (window.ArchiveWorkspace) window.ArchiveWorkspace.togglePanel(); } },
       { label: 'Toggle explorer', icon: 'panel-left', kbd: 'Ctrl B', action: function () { close(); if (window.ArchiveWorkspace) window.ArchiveWorkspace.toggleExplorer(); } },
       { label: 'Start Auto Explore', icon: 'compass', action: function () { close(); if (window.ArchiveAutoExplore) window.ArchiveAutoExplore.start(); } },
-      { label: 'Toggle Coding Radio', icon: 'disc-3', action: function () { close(); window.ArchiveRadio && window.ArchiveRadio.toggleExpand(); } },
+      { label: 'Toggle Coding Radio', icon: 'disc-3', action: function () { close(); window.ArchiveRadio && window.ArchiveRadio.togglePanel(); } },
       { label: 'Open Business Card', icon: 'credit-card', action: function () { close(); window.ArchiveBizCard && window.ArchiveBizCard.open(); } },
       { label: 'Copy email address', icon: 'clipboard', action: function () { close(); copyEmail(); } },
       { label: 'GitHub Profile', icon: 'github', action: function () { close(); window.open('https://github.com/k4yyy7', '_blank', 'noopener'); } },

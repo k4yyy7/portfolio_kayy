@@ -271,7 +271,35 @@ function log(label, obj) { console.log(label + ': ' + JSON.stringify(obj)); }
   const ctaPane = await page.evaluate(() => (document.querySelector('.pane.is-active') || {}).id);
   ok('hero CTA opens the target file', ctaPane === 'money', ctaPane);
 
-  /* radio */
+  /* floating mini dock */
+  const dock = await page.evaluate(() => {
+    const d = document.getElementById('miniDock');
+    if (!d) return { exists: false };
+    const r = d.getBoundingClientRect();
+    return {
+      exists: true,
+      buttons: d.querySelectorAll('.minidock__btn').length,
+      musicLabel: document.getElementById('dockMusic').getAttribute('aria-label'),
+      musicExpanded: document.getElementById('dockMusic').getAttribute('aria-expanded'),
+      autoPressed: document.getElementById('dockAuto').getAttribute('aria-pressed'),
+      left: Math.round(r.left),
+      hasText: d.textContent.trim().length > 0,
+    };
+  });
+  log('DOCK', dock);
+  ok('mini dock shows the two icon buttons', dock.exists && dock.buttons === 2, dock);
+  ok('dock buttons carry aria labels', !!dock.musicLabel && !!dock.autoPressed, dock);
+  ok('dock is icon only, without text labels', dock.hasText === false, dock);
+
+  /* radio: hidden until the dock button opens it */
+  const radioClosed = await page.evaluate(() => ({
+    visible: document.getElementById('radio').classList.contains('is-visible'),
+    hasRadio: document.body.classList.contains('has-radio'),
+  }));
+  ok('radio stays hidden until it is opened', radioClosed.visible === false, radioClosed);
+
+  await page.click('#dockMusic');
+  await page.waitForTimeout(900);
   const radio = await page.evaluate(() => ({
     visible: document.getElementById('radio').classList.contains('is-visible'),
     title: (document.getElementById('radioTitle') || {}).textContent,
@@ -279,22 +307,43 @@ function log(label, obj) { console.log(label + ': ' + JSON.stringify(obj)); }
     paneLists: document.querySelectorAll('#radioPanePlaylists > *').length,
     bottom: Math.round(document.getElementById('radio').getBoundingClientRect().bottom),
     statusTop: Math.round(document.getElementById('statusbar').getBoundingClientRect().top),
+    expanded: document.getElementById('dockMusic').getAttribute('aria-expanded'),
   }));
   log('RADIO', radio);
-  ok('radio player visible', radio.visible, radio.visible);
+  ok('dock opens the radio player', radio.visible === true, radio);
+  ok('radio opens with its playlists', radio.playlists > 0 && radio.paneLists > 0, radio);
   ok('radio sits above the status bar', radio.bottom <= radio.statusTop + 2, radio);
+  ok('dock button reports the expanded state', radio.expanded === 'true', radio);
 
-  /* auto explore */
-  await page.evaluate(() => window.ArchiveAutoExplore && window.ArchiveAutoExplore.start());
+  await page.click('#radioCloseBtn');
+  await page.waitForTimeout(600);
+  const radioHidden = await page.evaluate(() => ({
+    visible: document.getElementById('radio').classList.contains('is-visible'),
+    hasRadio: document.body.classList.contains('has-radio'),
+    expanded: document.getElementById('dockMusic').getAttribute('aria-expanded'),
+  }));
+  ok('radio collapses again', radioHidden.visible === false && radioHidden.hasRadio === false, radioHidden);
+
+  /* auto explore: one icon button, no floating panel */
+  await page.click('#dockAuto');
   await page.waitForTimeout(1500);
   const auto = await page.evaluate(() => ({
-    pill: !!document.querySelector('.autopilot'),
-    active: (document.querySelector('.pane.is-active') || {}).id,
+    active: document.getElementById('dockAuto').classList.contains('is-active'),
+    pressed: document.getElementById('dockAuto').getAttribute('aria-pressed'),
+    progress: document.getElementById('dockAutoBar').style.width,
+    panel: !!document.querySelector('.autopilot'),
+    pane: (document.querySelector('.pane.is-active') || {}).id,
   }));
   log('AUTO EXPLORE', auto);
-  ok('auto explore starts', auto.pill, auto);
-  await page.evaluate(() => window.ArchiveAutoExplore && window.ArchiveAutoExplore.stop());
-  await page.waitForTimeout(400);
+  ok('auto explore starts from the dock', auto.active === true && auto.pressed === 'true', auto);
+  ok('auto explore shows no floating panel', auto.panel === false, auto);
+  await page.click('#dockAuto');
+  await page.waitForTimeout(500);
+  const autoOff = await page.evaluate(() => ({
+    active: document.getElementById('dockAuto').classList.contains('is-active'),
+    pressed: document.getElementById('dockAuto').getAttribute('aria-pressed'),
+  }));
+  ok('auto explore stops from the dock', autoOff.active === false && autoOff.pressed === 'false', autoOff);
 
   await page.close();
 
