@@ -515,29 +515,103 @@
        the site root, so it keeps working after deployment. */
     playlists: [
       {
-        name: 'Coding Focus',
-        slug: 'coding-focus',
+        id: 'pl-deep-work',
+        name: 'Deep Work',
+        slug: 'deep-work',
+        position: 0,
         tracks: [
           {
-            title: 'Moth to a Flame',
+            id: 'tr-earned-it',
+            title: 'Earned It',
             artist: 'The Weeknd',
             album: 'After Hours',
-            src: 'theweeknd.mp3',
+            src: 'https://yhvrcgscnttzwbnmijla.supabase.co/storage/v1/object/public/music-files/music-files/1796318132191-The_Weeknd_-_Earned_It_from_Fifty_Shades_Of_Grey_Official_Lyric_Video_.mp3',
+            artwork: '',
             duration: null,
+            position: 0,
           },
           {
-            title: 'Moth to a Flame (alt file)',
-            artist: 'The Weeknd',
+            id: 'tr-secondhand',
+            title: 'Secondhand',
+            artist: 'Don Toliver',
             album: 'After Hours',
-            src: 'moth-to-a-flame.mp3',
+            src: 'https://yhvrcgscnttzwbnmijla.supabase.co/storage/v1/object/public/music-files/music-files/1796318242235-Don_Toliver_-_Secondhand_Official_Visualizer_.mp3',
+            artwork: '',
             duration: null,
+            position: 1,
           },
         ],
       },
-      { name: 'Deep Work', slug: 'deep-work', tracks: [] },
-      { name: 'Late Night Coding', slug: 'late-night-coding', tracks: [] },
-      { name: 'Ambient Productivity', slug: 'ambient-productivity', tracks: [] },
-      { name: 'Motivation Mode', slug: 'motivation-mode', tracks: [] },
+      {
+        id: 'pl-late-night-coding',
+        name: 'Late Night Coding',
+        slug: 'late-night-coding',
+        position: 1,
+        tracks: [
+          {
+            id: 'tr-wyw-my-sweetie',
+            title: 'Wyw my sweetie',
+            artist: 'JerseyClub',
+            album: 'Late Night Coding',
+            src: 'https://yhvrcgscnttzwbnmijla.supabase.co/storage/v1/object/public/music-files/music-files/1796318198075-Wyw_my_sweetie_JerseyClub_Slowed_.mp3',
+            artwork: '',
+            duration: null,
+            position: 0,
+          },
+          {
+            id: 'tr-dreamin',
+            title: 'Dreamin',
+            artist: 'JerseyClub',
+            album: 'Late Night Coding',
+            src: 'https://yhvrcgscnttzwbnmijla.supabase.co/storage/v1/object/public/music-files/music-files/1796318283792-Dreamin.mp3',
+            artwork: '',
+            duration: null,
+            position: 1,
+          },
+        ],
+      },
+      {
+        id: 'pl-coding-focus',
+        name: 'Coding Focus',
+        slug: 'coding-focus',
+        position: 2,
+        tracks: [
+          {
+            id: 'tr-moth-to-a-flame',
+            title: 'Moth to a Flame',
+            artist: 'The Weeknd',
+            album: 'After Hours',
+            src: 'moth-to-a-flame.mp3',
+            artwork: '',
+            duration: null,
+            position: 0,
+          },
+          {
+            id: 'tr-theweeknd-moth',
+            title: 'The Weeknd — Moth to a Flame',
+            artist: 'The Weeknd',
+            album: 'After Hours',
+            src: 'theweeknd.mp3',
+            artwork: '',
+            duration: null,
+            position: 1,
+          },
+        ],
+      },
+      {
+        id: 'pl-ambient-productivity',
+        name: 'Ambient Productivity',
+        slug: 'ambient-productivity',
+        position: 3,
+        tracks: [],
+      },
+      {
+        id: 'pl-motivation-mode',
+        name: 'Motivation Mode',
+        slug: 'motivation-mode',
+        position: 4,
+        tracks: [],
+      },
     ],
 
     /* Builder's Log seed — written from the real project history. */
@@ -851,8 +925,10 @@
               id: p.id,
               name: p.name,
               slug: p.slug,
+              position: p.position == null ? 0 : p.position,
               tracks: tracks
                 .filter(function (t) { return t.playlist_id === p.id; })
+                .sort(function (a, b) { return (a.position || 0) - (b.position || 0); })
                 .map(function (t) {
                   return {
                     id: t.id,
@@ -860,7 +936,9 @@
                     artist: t.artist,
                     album: t.album || '',
                     src: t.audio_url,
+                    artwork: t.artwork_url || '',
                     duration: t.duration,
+                    position: t.position == null ? 0 : t.position,
                   };
                 }),
             };

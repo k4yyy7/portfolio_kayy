@@ -43,7 +43,7 @@ Every entry in the tree opens a real pane. Clicking a project category opens the
 | `skills.json` | Skills | 21 real skills in 5 groups — no invented proficiency scores. |
 | `business.js` | Money Archive | Revenue per semester, semester filters, SVG chart, history, milestones. |
 | `my-team.js` | My AI Squad | Claude, ChatGPT, BlackBox AI, Antigravity — the four tools actually used. |
-| `music/coding-radio.js` | Coding Radio | Playlist picker, queue and the player. |
+| `music/coding-radio.js` | Coding Radio | The album, the collections and the full transport. |
 | `mindset.js` | Obsession Room | The 10 real statements with a progress bar and active-line marker. |
 | `journal.js` | Builder's Log | Log entries with categories, tags and images. |
 | `contact.js` | Contact | Working form, copy-to-clipboard email, live clock, socials. |
@@ -72,6 +72,7 @@ Every command returns **real** data from the seed or from Supabase.
 - **My AI Squad** — `assets/js/ai-squad.js`. The four tools, as interactive cards. No claim of partnership and no autonomous-agent claims.
 - **Auto Explore** — `assets/js/auto-explore.js`. A guided tour that opens the files in sequence with pause/stop, a progress bar, and auto-pause on manual scroll, touch, file selection, modal or terminal use.
 - **The Coding Radio** — persistent mini player: play/pause, prev/next, shuffle, repeat, volume, seek, queue, expandable view, no autoplay, graceful skip on a broken file, track + volume persisted in `localStorage`. It docks away while you scroll down and returns when you scroll back up.
+- **The Album** — `assets/js/album.js`, the Coding Radio pane. One album holding every track that exists, with the full transport: click a row to play, prev/next, repeat one/all/off, shuffle, a seekable progress bar, volume and mute, elapsed/total time, a Playing/Paused/Finished/Unavailable status and a small visualizer. It renders the engine in `assets/js/music.js` — the dock and the album share one `<audio>` element, so two tracks can never play at once. Repeat one replays the track, repeat all wraps to the first track after the last, shuffle never repeats the current track, and with every repeat mode off the album finishes and stops.
 
 ---
 
@@ -118,6 +119,7 @@ assets/js/workspace.js         Tree, tabs, panes, shortcuts, localStorage state
 assets/js/identity-card.js     Gravity-drop identity card
 assets/js/ai-squad.js          My AI Squad pane
 assets/js/auto-explore.js      Auto Explore guided tour
+assets/js/album.js             The Album pane — the radio pane's full player, rendered from the shared engine
 qa/workspace-check.js          Playwright QA suite for the workspace shell
 robots.txt                     Allows the site, blocks /admin
 .env.example                   Placeholders for the two Supabase values
@@ -132,7 +134,7 @@ assets/js/config.js           Supabase URL + anon key, brand strings, financial 
 assets/js/data.js             Supabase client, seed data (incl. the semester revenue record), queries, Realtime, AI squad seed
 assets/js/main.js             Boot, hero, profile, settings, pane wiring
 assets/js/finance.js          Money Archive — semester metrics, SVG chart, filters, history
-assets/js/music.js            Coding Radio — player, queue, docking, persistence
+assets/js/music.js            Coding Radio — the single playback engine (one <audio>), queue, docking, persistence
 assets/js/obsession.js        Obsession Room, now pane-scoped
 assets/js/projects.js         Project Vault — filter, search, sort, modal
 assets/js/terminal.js         Terminal core shared by the overlay and the panel
@@ -379,7 +381,7 @@ Playwright is installed globally, not in the repo, so the check script runs agai
 NODE_PATH="C:/Users/Lenovo/AppData/Roaming/npm/node_modules" node qa/workspace-check.js
 ```
 
-The suite covers the shell, the explorer, tab open/close/switch, pane routing, the panel terminal, the palette, the identity card, the radio, the AI squad, the money zero-state, auto explore, the keyboard shortcuts, the console-error scan and horizontal overflow at all five widths. It writes its screenshots to `qa/screenshot-<width>.png` (git-ignored).
+The suite covers the shell, the explorer, tab open/close/switch, pane routing, the panel terminal, the palette, the identity card, the radio, the album player (play/pause, next/previous, repeat, shuffle, seek, volume, mute, click-to-play and the broken-file skip), the AI squad, the money zero-state, auto explore, the keyboard shortcuts, the console-error scan and horizontal overflow at all five widths. It writes its screenshots to `qa/screenshot-<width>.png` (git-ignored).
 
 ---
 

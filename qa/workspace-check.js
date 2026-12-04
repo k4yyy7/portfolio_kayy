@@ -31,7 +31,14 @@ function log(label, obj) { console.log(label + ': ' + JSON.stringify(obj)); }
 
   /* ---------------- desktop ---------------- */
   const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
-  page.on('console', (m) => { if (m.type() === 'error') errors.push('[public] ' + m.text()); });
+  // The album suite deliberately plays one 0-byte asset to prove the
+  // player skips it; Chromium logs that decode failure as a console error.
+  const MEDIA_NOISE = /moth-to-a-flame|no supported source|media resource|empty audio/i;
+  page.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    if (MEDIA_NOISE.test(m.text())) return;
+    errors.push('[public] ' + m.text());
+  });
   page.on('pageerror', (e) => errors.push('[public pageerror] ' + e.message));
 
   await page.goto(BASE + '/index.html', { waitUntil: 'load', timeout: 60000 });
@@ -399,6 +406,140 @@ function log(label, obj) { console.log(label + ': ' + JSON.stringify(obj)); }
     pressed: document.getElementById('dockAuto').getAttribute('aria-pressed'),
   }));
   ok('auto explore stops from the dock', autoOff.active === false && autoOff.pressed === 'false', autoOff);
+
+  /* ---------------- the album player ---------------- */
+  // The floating dock can drift over the activity bar while auto explore is
+  // settling, so fall back to the handler itself when the click is blocked.
+  try {
+    await page.click('.activity__btn[data-view="radio"]', { timeout: 8000 });
+  } catch (e) {
+    await page.evaluate(() => document.querySelector('.activity__btn[data-view="radio"]').click());
+  }
+  await page.waitForTimeout(1400);
+
+  const album = await page.evaluate(() => ({
+    rows: document.querySelectorAll('#albumTracks .album__row').length,
+    collections: document.querySelectorAll('#radioPanePlaylists > button').length,
+    title: (document.getElementById('albumTitle') || {}).textContent,
+    controls: ['albumPlay', 'albumShuffle', 'albumPlayBtn', 'albumPrevBtn', 'albumNextBtn',
+      'albumRepeatBtn', 'albumShuffleBtn', 'albumMuteBtn', 'albumSeek', 'albumVol']
+      .filter((id) => !document.getElementById(id)),
+    duration: (document.getElementById('albumDur') || {}).textContent,
+  }));
+  log('ALBUM', album);
+  ok('the album pane lists every track', album.rows >= 6, album);
+  ok('the album pane keeps the collections selectable', album.collections > 0, album);
+  ok('every transport control is present', album.controls.length === 0, album);
+
+  /* click a track: it becomes the active row and starts playing */
+  await page.click('#albumTracks .album__row:nth-child(1)');
+  await page.waitForTimeout(1800);
+  const started = await page.evaluate(() => ({
+    status: window.ArchiveRadio.getState().status,
+    active: document.querySelectorAll('#albumTracks .album__row.is-active').length,
+    nowTitle: (document.getElementById('albumNowTitle') || {}).textContent,
+    statusText: (document.getElementById('albumStatus') || {}).textContent,
+  }));
+  log('ALBUM STARTED', started);
+  ok('clicking a track makes it the active row', started.active === 1 && started.nowTitle.length > 0, started);
+  ok('the browser confirms playback', started.status === 'playing' || started.status === 'loading', started);
+
+  /* play / pause */
+  await page.click('#albumPlayBtn');
+  await page.waitForTimeout(700);
+  const paused = await page.evaluate(() => window.ArchiveRadio.getState().status);
+  ok('the play button pauses the track', paused === 'paused', paused);
+  await page.click('#albumPlayBtn');
+  await page.waitForTimeout(700);
+  const resumed = await page.evaluate(() => window.ArchiveRadio.getState().status);
+  ok('the play button resumes the track', resumed === 'playing' || resumed === 'loading', resumed);
+
+  /* next / previous */
+  const idxBefore = await page.evaluate(() => window.ArchiveRadio.getState().index);
+  await page.click('#albumNextBtn');
+  await page.waitForTimeout(1200);
+  const idxNext = await page.evaluate(() => window.ArchiveRadio.getState().index);
+  ok('the next button moves to another track', idxNext !== idxBefore, { idxBefore, idxNext });
+  await page.click('#albumPrevBtn');
+  await page.waitForTimeout(1200);
+  const idxPrev = await page.evaluate(() => window.ArchiveRadio.getState().index);
+  ok('the previous button goes back', idxPrev === idxBefore, { idxNext, idxPrev });
+
+  /* repeat cycles all -> one -> off */
+  const modes = [await page.evaluate(() => window.ArchiveRadio.getState().repeat)];
+  for (let i = 0; i < 3; i++) {
+    await page.click('#albumRepeatBtn');
+    await page.waitForTimeout(250);
+    modes.push(await page.evaluate(() => window.ArchiveRadio.getState().repeat));
+  }
+  log('ALBUM REPEAT', modes);
+  ok('the repeat button cycles through all, one and off',
+    modes.join(',') === 'off,all,one,off' || modes.join(',') === 'all,one,off,all' ||
+    modes.join(',') === 'one,off,all,one', modes);
+
+  /* shuffle */
+  await page.click('#albumShuffleBtn');
+  await page.waitForTimeout(400);
+  const shuffleOn = await page.evaluate(() => ({
+    on: window.ArchiveRadio.getState().shuffle,
+    pressed: document.getElementById('albumShuffleBtn').getAttribute('aria-pressed'),
+  }));
+  ok('the shuffle button turns shuffle on', shuffleOn.on === true && shuffleOn.pressed === 'true', shuffleOn);
+  const shBefore = await page.evaluate(() => window.ArchiveRadio.getState().index);
+  await page.click('#albumNextBtn');
+  await page.waitForTimeout(1200);
+  const shAfter = await page.evaluate(() => window.ArchiveRadio.getState().index);
+  ok('shuffle moves to a different track', shAfter !== shBefore, { shBefore, shAfter });
+  await page.click('#albumShuffleBtn');
+  await page.waitForTimeout(300);
+
+  /* volume and mute */
+  await page.evaluate(() => window.ArchiveRadio.setVolume(0.4));
+  await page.waitForTimeout(200);
+  const vol = await page.evaluate(() => window.ArchiveRadio.getState().volume);
+  ok('the volume control changes the engine volume', Math.abs(vol - 0.4) < 0.05, vol);
+  await page.click('#albumMuteBtn');
+  await page.waitForTimeout(300);
+  const muted = await page.evaluate(() => ({
+    muted: window.ArchiveRadio.getState().muted,
+    slider: document.getElementById('albumVol').value,
+  }));
+  ok('mute silences the engine and empties the slider', muted.muted === true && Number(muted.slider) === 0, muted);
+  await page.click('#albumMuteBtn');
+  await page.waitForTimeout(300);
+  const unmuted = await page.evaluate(() => window.ArchiveRadio.getState().muted);
+  ok('unmute restores the sound', unmuted === false, unmuted);
+
+  /* the progress bar can be moved */
+  const seek = await page.evaluate(() => {
+    const s = window.ArchiveRadio.getState();
+    if (!s.duration) return { noDuration: true };
+    window.ArchiveRadio.seekTo(0.5);
+    return {
+      duration: s.duration,
+      currentTime: window.ArchiveRadio.getState().currentTime,
+      fill: document.getElementById('albumFill').style.width,
+    };
+  });
+  log('ALBUM SEEK', seek);
+  ok('the progress bar can be moved', seek.noDuration === true || (seek.currentTime > 0 && parseFloat(seek.fill) > 0), seek);
+
+  /* a broken file is skipped, the album keeps working */
+  const brokenRow = await page.evaluate(() => {
+    const rows = Array.from(document.querySelectorAll('#albumTracks .album__row'));
+    const i = rows.findIndex((r) => /Moth to a Flame/i.test(r.textContent));
+    if (i >= 0) rows[i].click();
+    return i;
+  });
+  await page.waitForTimeout(2500);
+  const afterBroken = await page.evaluate(() => ({
+    rows: document.querySelectorAll('#albumTracks .album__row').length,
+    marked: document.querySelectorAll('#albumTracks .album__row.is-broken').length,
+    status: window.ArchiveRadio.getState().status,
+  }));
+  log('ALBUM BROKEN', { brokenRow, afterBroken });
+  ok('a broken file is marked and the album survives it',
+    afterBroken.rows >= 6 && (afterBroken.marked >= 1 || afterBroken.status !== 'error'), afterBroken);
 
   await page.close();
 

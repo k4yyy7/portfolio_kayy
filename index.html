@@ -448,21 +448,71 @@
               <div class="eyebrow" data-reveal><span class="eyebrow__index">06</span> Coding Radio</div>
               <h2 class="h-sec" data-reveal>Soundtrack <em>For The Build.</em></h2>
               <p class="h-sub" data-reveal>
-                Playlists that play while the code compiles. Open the player from the dock on the
-                left — pick a playlist here and it keeps playing as you move between files.
+                One personal album with every track that exists — pick a song, or let it run from
+                the first to the last. The mini player on the left keeps the same playback.
               </p>
             </div>
             <div class="pane__hint">music/coding-radio.js</div>
           </div>
 
           <div class="radio-pane" id="radioPaneBody">
-            <div>
-              <div class="money__goal-label">Playlists</div>
+            <aside class="album__side">
+              <div class="money__goal-label">Collections</div>
               <div class="radio__pl radio__pl--pane" id="radioPanePlaylists"></div>
-            </div>
-            <div>
-              <div class="money__goal-label">Queue</div>
-              <div class="radio__queue radio__queue--pane" id="radioPaneQueue"></div>
+            </aside>
+
+            <div class="album" id="album">
+              <header class="album__head" data-reveal>
+                <div class="album__cover" id="albumCover">
+                  <div class="album__disc"><span class="album__disc-label">K</span></div>
+                  <span class="album__cover-tag">KAYY.DEV</span>
+                </div>
+                <div class="album__info">
+                  <div class="album__kind" id="albumKind">Personal Album</div>
+                  <h3 class="album__title" id="albumTitle">Album</h3>
+                  <div class="album__sub" id="albumSub">—</div>
+                  <div class="album__actions">
+                    <button class="album__btn album__btn--play" id="albumPlay" type="button">Play</button>
+                    <button class="album__btn" id="albumShuffle" type="button">Shuffle</button>
+                  </div>
+                </div>
+              </header>
+
+              <ol class="album__list" id="albumTracks"></ol>
+
+              <div class="album__player">
+                <div class="album__now">
+                  <div class="album__now-art" id="albumNowArt"></div>
+                  <div class="album__now-meta">
+                    <div class="album__now-title" id="albumNowTitle">No track selected</div>
+                    <div class="album__now-artist" id="albumNowArtist">—</div>
+                    <div class="album__status" id="albumStatus" aria-live="polite">Idle</div>
+                  </div>
+                </div>
+
+                <div class="album__transport">
+                  <button class="album__tbtn" id="albumShuffleBtn" type="button" title="Shuffle" aria-label="Shuffle" aria-pressed="false"><i data-lucide="shuffle"></i></button>
+                  <button class="album__tbtn" id="albumPrevBtn" type="button" title="Previous" aria-label="Previous track"><i data-lucide="skip-back"></i></button>
+                  <button class="album__tbtn album__tbtn--play" id="albumPlayBtn" type="button" title="Play / Pause" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+                  <button class="album__tbtn" id="albumNextBtn" type="button" title="Next" aria-label="Next track"><i data-lucide="skip-forward"></i></button>
+                  <button class="album__tbtn album__tbtn--repeat" id="albumRepeatBtn" type="button" title="Repeat: all" aria-label="Repeat" aria-pressed="true"><i data-lucide="repeat"></i><span class="album__tbtn-badge" id="albumRepeatOne" hidden>1</span></button>
+                </div>
+
+                <div class="album__seekrow">
+                  <span class="album__time" id="albumCur">0:00</span>
+                  <div class="album__seek" id="albumSeek" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                    <div class="album__seek-fill" id="albumFill"></div>
+                  </div>
+                  <span class="album__time" id="albumDur">0:00</span>
+                </div>
+
+                <div class="album__vol">
+                  <button class="album__tbtn" id="albumMuteBtn" type="button" title="Mute" aria-label="Mute"><i data-lucide="volume-2"></i></button>
+                  <input id="albumVol" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Volume">
+                </div>
+
+                <div class="album__viz" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
             </div>
           </div>
         </div>
@@ -903,6 +953,7 @@
 <script src="assets/js/projects.js"></script>
 <script src="assets/js/finance.js"></script>
 <script src="assets/js/music.js"></script>
+<script src="assets/js/album.js"></script>
 <script src="assets/js/obsession.js"></script>
 <script src="assets/js/logs.js"></script>
 <script src="assets/js/terminal.js"></script>

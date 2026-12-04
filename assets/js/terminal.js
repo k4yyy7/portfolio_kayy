@@ -193,13 +193,13 @@
     music: function (args, target) {
       var R = window.ArchiveRadio;
       if (!R) { write('Radio module not loaded.', 'err', target); return; }
-      var s = R.state;
-      var pl = s.playlists[s.playlist];
-      var t = pl && pl.tracks[s.index];
-      writeKV('Playlist', pl ? pl.name : '—', target);
+      var s = R.getState ? R.getState() : R.state;
+      var c = s.collection || null;
+      var t = s.track || null;
+      writeKV('Collection', c ? c.name : '—', target);
       writeKV('Track   ', t ? t.title : '—', target);
       writeKV('Artist  ', t ? (t.artist || '—') : '—', target);
-      writeKV('State   ', s.playing ? 'playing' : 'paused', target);
+      writeKV('State   ', s.status || (s.playing ? 'playing' : 'paused'), target);
     },
 
     contact: function (args, target) {
