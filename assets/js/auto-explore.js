@@ -27,6 +27,7 @@
   ];
 
   var DWELL = 5200;
+  var PROJECT_DWELL = 3800;
 
   var pill, label, bar, playBtn, timer = null, index = -1, running = false;
 
@@ -77,10 +78,44 @@
   function step() {
     index++;
     if (index >= TOUR.length) { stop(true); return; }
-    if (window.ArchiveWorkspace) window.ArchiveWorkspace.openFile(TOUR[index]);
+    var path = TOUR[index];
+    if (window.ArchiveWorkspace) window.ArchiveWorkspace.openFile(path);
     progress(((index + 1) / TOUR.length) * 100);
-    setLabel('EXPLORING · ' + TOUR[index].split('/').pop());
+    setLabel('EXPLORING · ' + path.split('/').pop());
+    if (path.indexOf('projects/') === 0) { tourProjects(); return; }
     timer = setTimeout(step, DWELL);
+  }
+
+  /* The vault is one file in the explorer, so the tour walks through the
+     projects themselves: every project opens as a detail view, one after
+     the other, before the tour moves on. */
+  function tourProjects() {
+    var P = window.ArchiveProjects;
+    if (!P) { timer = setTimeout(step, DWELL); return; }
+
+    // Show the whole vault while touring, not just the category of the file.
+    if (P.setCategory) P.setCategory('all');
+
+    var list = (P.state && P.state.all ? P.state.all : []).slice();
+    if (!list.length) { timer = setTimeout(step, DWELL); return; }
+
+    var i = 0;
+    function showNext() {
+      if (!running) return;
+      if (i >= list.length) {
+        if (P.close) P.close();
+        timer = setTimeout(step, DWELL);
+        return;
+      }
+      var p = list[i++];
+      P.open(p.slug);
+      setLabel('EXPLORING · ' + p.title);
+      timer = setTimeout(function () {
+        if (P.close) P.close();
+        showNext();
+      }, PROJECT_DWELL);
+    }
+    showNext();
   }
 
   function start() {
@@ -104,6 +139,8 @@
     running = false;
     clearTimeout(timer);
     index = -1;
+    // A project detail may still be open when the tour is stopped.
+    if (window.ArchiveProjects && window.ArchiveProjects.close) window.ArchiveProjects.close();
     setIcon('play');
     setLabel(finished ? 'EXPLORE DONE' : 'AUTO EXPLORE');
     progress(finished ? 100 : 0);

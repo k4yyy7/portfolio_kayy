@@ -7,7 +7,7 @@
   'use strict';
 
   var D = window.ArchiveData;
-  var state = { all: [], view: [], category: 'all', query: '', sort: 'newest' };
+  var state = { all: [], view: [], category: 'all', query: '', sort: 'newest', viewMode: 'list' };
 
   var CATEGORIES = [
     { key: 'all', label: 'All' },
@@ -30,6 +30,14 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
+  };
+
+  var CAT_ICON = {
+    academic: 'graduation-cap',
+    personal: 'user-round',
+    client: 'briefcase',
+    business: 'shopping-bag',
+    experiment: 'flask-conical',
   };
 
   /* ---------------- RENDER GRID ---------------- */
@@ -65,6 +73,32 @@
           '<div class="card__foot"><span>' + esc(p.year || '') + (p.status ? ' · ' + esc(p.status) : '') + '</span>' +
           '<span class="card__links">' + links + '</span></div>' +
         '</div>' +
+      '</button>'
+    );
+  }
+
+  /* One compact row per project — the same shape as the file explorer on the
+     left, so the vault reads as a list of files instead of a wall of cards. */
+  function rowHtml(p) {
+    var catLabel = CAT_LABEL[p.category] || p.category || 'Project';
+    var meta = '<span class="vrow__cat">' + esc(catLabel) + '</span>';
+    if (p.year) meta += '<span>' + esc(p.year) + '</span>';
+    // The status often repeats the category, so it is only shown when it adds
+    // something.
+    if (p.status && String(p.status).toLowerCase() !== catLabel.toLowerCase()) {
+      meta += '<span>' + esc(p.status) + '</span>';
+    }
+    if (p.featured) meta += '<span class="vrow__feat">Featured</span>';
+
+    return (
+      '<button class="vrow" type="button" data-slug="' + esc(p.slug) + '">' +
+        '<i class="vrow__icon" data-lucide="' + esc(CAT_ICON[p.category] || 'file-code') + '"></i>' +
+        '<span class="vrow__main">' +
+          '<span class="vrow__title">' + esc(p.title) + '</span>' +
+          '<span class="vrow__desc">' + esc(p.description) + '</span>' +
+        '</span>' +
+        '<span class="vrow__meta">' + meta + '</span>' +
+        '<i class="vrow__chev" data-lucide="chevron-right"></i>' +
       '</button>'
     );
   }
@@ -108,13 +142,15 @@
       return;
     }
 
-    grid.innerHTML = list.map(cardHtml).join('');
+    grid.className = state.viewMode === 'list' ? 'vault__list' : 'vault__grid';
+
+    grid.innerHTML = list.map(state.viewMode === 'list' ? rowHtml : cardHtml).join('');
     if (window.lucide) window.lucide.createIcons();
 
-    grid.querySelectorAll('.card').forEach(function (card) {
-      card.addEventListener('click', function (e) {
+    grid.querySelectorAll('.card, .vrow').forEach(function (item) {
+      item.addEventListener('click', function (e) {
         if (e.target.closest('[data-stop]')) return;
-        openModal(card.getAttribute('data-slug'));
+        openModal(item.getAttribute('data-slug'));
       });
     });
   }
@@ -153,15 +189,17 @@
     if (techs) blocks += '<div class="modal__block"><h5>Technologies</h5><div class="card__tags">' + techs + '</div></div>';
     if (gallery) blocks += '<div class="modal__block"><h5>Screenshots</h5><div class="modal__shots">' + gallery + '</div></div>';
 
+    var catLabel = CAT_LABEL[p.category] || p.category;
     panel.innerHTML =
       '<button class="modal__close" data-close aria-label="Close"><i data-lucide="x"></i></button>' +
       '<div class="modal__hero">' + hero + '</div>' +
       '<div class="modal__head">' +
         '<h3 class="modal__title">' + esc(p.title) + '</h3>' +
         '<div class="modal__meta">' +
-          '<span>' + esc(CAT_LABEL[p.category] || p.category) + '</span>' +
+          '<span>' + esc(catLabel) + '</span>' +
           (p.year ? '<span>' + esc(p.year) + '</span>' : '') +
-          (p.status ? '<span>' + esc(p.status) + '</span>' : '') +
+          (p.status && String(p.status).toLowerCase() !== String(catLabel).toLowerCase()
+            ? '<span>' + esc(p.status) + '</span>' : '') +
           (p.featured ? '<span>Featured</span>' : '') +
         '</div>' +
       '</div>' +
@@ -196,6 +234,16 @@
     render();
   }
 
+  function updateToggleIcon() {
+    var btn = document.getElementById('vaultViewToggle');
+    if (!btn) return;
+    var toGrid = state.viewMode === 'list';
+    btn.innerHTML = '<i data-lucide="' + (toGrid ? 'layout-grid' : 'list') + '"></i>';
+    btn.setAttribute('title', toGrid ? 'Switch to card view' : 'Switch to list view');
+    btn.setAttribute('aria-label', toGrid ? 'Switch to card view' : 'Switch to list view');
+    if (window.lucide) window.lucide.createIcons();
+  }
+
   function initControls() {
     var filters = document.getElementById('vaultFilters');
     if (filters) {
@@ -226,6 +274,16 @@
         render();
       });
     }
+
+    var toggle = document.getElementById('vaultViewToggle');
+    if (toggle) {
+      toggle.addEventListener('click', function () {
+        state.viewMode = state.viewMode === 'list' ? 'grid' : 'list';
+        updateToggleIcon();
+        render();
+      });
+    }
+    updateToggleIcon();
 
     var modal = document.getElementById('projectModal');
     if (modal) {
@@ -265,5 +323,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  window.ArchiveProjects = { reload: load, open: openModal, setCategory: setCategory, state: state };
+  window.ArchiveProjects = { reload: load, open: openModal, close: closeModal, setCategory: setCategory, state: state };
 })();

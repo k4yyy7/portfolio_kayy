@@ -83,7 +83,7 @@ function log(label, obj) { console.log(label + ': ' + JSON.stringify(obj)); }
   const projState = await page.evaluate(() => ({
     activePane: (document.querySelector('.pane.is-active') || {}).id,
     activeFilter: (document.querySelector('#vaultFilters .filter.is-active') || {}).textContent,
-    cards: document.querySelectorAll('#vaultGrid .card').length,
+    cards: document.querySelectorAll('#vaultGrid .card, #vaultGrid .vrow').length,
     count: (document.getElementById('vaultCount') || {}).textContent,
   }));
   log('PROJECTS CATEGORY', projState);
@@ -93,8 +93,37 @@ function log(label, obj) { console.log(label + ': ' + JSON.stringify(obj)); }
   /* all 12 projects reachable */
   await page.evaluate(() => window.ArchiveProjects.setCategory('all'));
   await page.waitForTimeout(400);
-  const allCards = await page.evaluate(() => document.querySelectorAll('#vaultGrid .card').length);
+  const allCards = await page.evaluate(() => document.querySelectorAll('#vaultGrid .card, #vaultGrid .vrow').length);
   ok('all projects listed', allCards === 12, allCards);
+
+  /* the vault defaults to the compact list, and the toggle brings the cards back */
+  const viewState = await page.evaluate(() => ({
+    rows: document.querySelectorAll('#vaultGrid .vrow').length,
+    listClass: document.getElementById('vaultGrid').className,
+  }));
+  ok('vault renders as a list', viewState.rows === 12 && /vault__list/.test(viewState.listClass), JSON.stringify(viewState));
+
+  await page.click('#vaultViewToggle');
+  await page.waitForTimeout(400);
+  const gridState = await page.evaluate(() => ({
+    cards: document.querySelectorAll('#vaultGrid .card').length,
+    listClass: document.getElementById('vaultGrid').className,
+  }));
+  ok('toggle switches to card view', gridState.cards === 12 && /vault__grid/.test(gridState.listClass), JSON.stringify(gridState));
+
+  await page.click('#vaultViewToggle');
+  await page.waitForTimeout(400);
+
+  /* clicking a row opens the detail view */
+  await page.click('#vaultGrid .vrow');
+  await page.waitForTimeout(500);
+  const detail = await page.evaluate(() => {
+    const m = document.getElementById('projectModal');
+    return { open: !!(m && m.classList.contains('is-open')), title: (document.querySelector('.modal__title') || {}).textContent };
+  });
+  ok('row opens the project detail', detail.open && !!detail.title, JSON.stringify(detail));
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
 
   /* close tab */
   await page.click('#tabs .tab.is-active [data-close]');
@@ -274,11 +303,11 @@ function log(label, obj) { console.log(label + ': ' + JSON.stringify(obj)); }
     const p = await browser.newPage({ viewport: { width: w, height: 900 } });
     p.on('pageerror', (e) => errors.push('[' + w + ' pageerror] ' + e.message));
     p.on('console', (m) => { if (m.type() === 'error') errors.push('[' + w + '] ' + m.text()); });
-    await p.goto(BASE + '/index.html', { waitUntil: 'load', timeout: 60000 });
+    await p.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
     // The layout is persisted in localStorage; start every width from the
     // default state so the screenshots show what a first-time visitor sees.
     await p.evaluate(() => localStorage.clear());
-    await p.reload({ waitUntil: 'load', timeout: 60000 });
+    await p.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
     await p.waitForTimeout(1800);
     const m = await p.evaluate(() => {
       const docW = document.documentElement.scrollWidth;

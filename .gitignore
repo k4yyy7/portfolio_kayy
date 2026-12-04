@@ -6,6 +6,10 @@
 .ws-*.png
 qa/screenshot-*.png
 qa/admin-*.png
+qa/vault-*.png
+qa/tour.png
+qa/projects-now.png
+qa-run.log
 
 # Dependencies (the site is static, no build step)
 node_modules/

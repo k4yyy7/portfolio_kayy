@@ -119,6 +119,11 @@ body.has-radio .pane--hero { padding-bottom: calc(var(--radio-h, 0px) + 1rem); }
   .pane { padding-block: 1.6rem; }
   .pane--hero { padding-block: 0; }
 
+  /* The vault rows drop the metadata column so the title keeps the space. */
+  .vrow { grid-template-columns: 16px minmax(0, 1fr) 14px; gap: 0.7rem; padding-inline: 0.6rem; }
+  .vrow__meta { display: none; }
+  .vrow__chev { opacity: 0.6; transform: none; }
+
   .welcome {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
