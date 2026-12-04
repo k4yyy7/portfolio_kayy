@@ -149,6 +149,7 @@ function log(label, obj) { console.log(label + ': ' + JSON.stringify(obj)); }
       goal: q('#mGoalVal'), note: q('#mConnectionNote'),
       totalFoot: q('#mTotalFoot'), currentFoot: q('#mCurrentFoot'),
       milestones: document.querySelectorAll('#milestoneList > *').length,
+      milestoneText: q('#milestoneList'),
       history: document.querySelectorAll('#revenueHistory > *').length,
       historyText: q('#revenueHistory'),
       chartPoints: document.querySelectorAll('#revenueChart .chart__pt').length,
@@ -168,6 +169,8 @@ function log(label, obj) { console.log(label + ': ' + JSON.stringify(obj)); }
   ok('history lists every period, upcoming included', money.history === 7, money.history);
   ok('history marks the upcoming periods', /Upcoming period/.test(money.historyText || ''), money.historyText);
   ok('semester filter lists all periods', money.semestersOptions.length === 8, money.semestersOptions.join(','));
+  ok('milestone timeline is filled from the recorded semesters', money.milestones === 5, money.milestones);
+  ok('milestone timeline names the semester a step was reached in', /Reached in Semester 3/.test(money.milestoneText || ''), money.milestoneText);
   ok('money connection note present', !!money.note, money.note);
 
   /* AI squad */

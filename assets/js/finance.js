@@ -332,19 +332,47 @@
     list.innerHTML = items;
   }
 
+  /* Milestone ladder: the round totals the cumulative revenue actually
+     crossed. Only the steps that were reached are listed — every line is
+     read back from the recorded periods, nothing is assumed. */
+  var MILESTONE_STEPS = [1000000, 5000000, 10000000, 25000000, 50000000, 75000000, 100000000];
+
+  function derivedMilestones() {
+    var rows = allPeriods().filter(function (r) { return r.status !== 'upcoming'; });
+    var out = [];
+    var cumulative = 0;
+    var reached = {};
+    rows.forEach(function (r) {
+      cumulative += Number(r.amount || 0);
+      MILESTONE_STEPS.forEach(function (step) {
+        if (!reached[step] && cumulative >= step) {
+          reached[step] = true;
+          out.push({
+            date: periodRange(r),
+            title: rp(step) + ' crossed',
+            description: 'Reached in ' + r.label + ' · ' + r.academicYear + ' · cumulative ' + rp(cumulative),
+          });
+        }
+      });
+    });
+    return out.reverse();
+  }
+
   function renderMilestones() {
     var list = document.getElementById('milestoneList');
     if (!list) return;
     var ms = (state.metrics && state.metrics.milestones) || [];
+    if (!ms.length) ms = derivedMilestones();
     if (!ms.length) {
       list.innerHTML = '<div class="empty" style="padding:2rem 1rem;"><p>Milestones appear here as revenue accumulates.</p></div>';
       return;
     }
     list.innerHTML = ms.map(function (m) {
+      var when = m.date || (m.achievedAt ? new Date(m.achievedAt).toLocaleDateString('id-ID') : '');
       return '<div class="tl-item">' +
         '<div class="tl-item__dot"></div>' +
         '<div>' +
-          '<div class="tl-item__date">' + (m.achievedAt ? new Date(m.achievedAt).toLocaleDateString('id-ID') : '') + '</div>' +
+          '<div class="tl-item__date">' + when + '</div>' +
           '<div class="tl-item__title">' + m.title + '</div>' +
           (m.description ? '<div class="tl-item__desc">' + m.description + '</div>' : '') +
           (m.amount != null ? '<div class="tl-item__desc">' + rp(m.amount) + '</div>' : '') +
