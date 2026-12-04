@@ -17,6 +17,8 @@
     view: 'dashboard',
     projects: [],
     transactions: [],
+    periods: [],
+    sources: [],
     metrics: null,
     logs: [],
     playlists: [],
@@ -110,6 +112,8 @@
       c.from('experience').select('*').order('sort_order'),
       c.from('profiles').select('*').eq('id', session.user.id).maybeSingle(),
       c.from('site_settings').select('*').limit(1),
+      c.from('revenue_periods').select('*').order('sort_order'),
+      c.from('revenue_sources').select('*').order('sort_order'),
     ]).then(function (r) {
       state.projects = r[0].data || [];
       state.transactions = r[1].data || [];
@@ -121,9 +125,56 @@
       state.experience = r[7].data || [];
       state.profile = (r[8].data && r[8].data[0]) || null;
       state.settings = (r[9].data && r[9].data[0]) || null;
+      state.periods = r[10].data || [];
+      state.sources = r[11].data || [];
       var err = r.find(function (x) { return x.error; });
       if (err) console.warn('[admin] load error:', err.error.message);
     });
+  }
+
+  /* ---------------- SEMESTER FIGURES ----------------
+     The public archive sums the recorded periods, so the Control Room
+     shows the same numbers. Until migration 007 has been applied the
+     seeded record is shown read-only. */
+  function periodRows() {
+    if (state.periods.length) return { rows: state.periods, live: true };
+    var seed = (window.ArchiveData && window.ArchiveData.SEED && window.ArchiveData.SEED.revenuePeriods) || [];
+    return {
+      live: false,
+      rows: seed.map(function (p) {
+        return {
+          id: p.id, semester: p.semester, semester_end: p.semesterEnd,
+          academic_year: p.academicYear, label: p.label, starts_on: p.startsOn,
+          ends_on: p.endsOn, status: p.status, amount: p.amount, sort_order: p.sortOrder,
+        };
+      }),
+    };
+  }
+  function recordedPeriods() {
+    return periodRows().rows.filter(function (p) { return p.status !== 'upcoming'; });
+  }
+  function periodTotal() {
+    return recordedPeriods().reduce(function (sum, p) { return sum + Number(p.amount || 0); }, 0);
+  }
+  function semestersCovered() {
+    return recordedPeriods().reduce(function (sum, p) {
+      return sum + Math.max(1, Number(p.semester_end || p.semester || 1) - Number(p.semester || 1) + 1);
+    }, 0);
+  }
+  function currentPeriod() {
+    var today = new Date().toISOString().slice(0, 10);
+    var found = recordedPeriods().filter(function (p) {
+      return p.starts_on && p.ends_on && today >= p.starts_on && today <= p.ends_on;
+    })[0];
+    if (found) return found;
+    var list = recordedPeriods().slice().sort(function (a, b) {
+      return String(b.ends_on).localeCompare(String(a.ends_on));
+    });
+    return list[0] || null;
+  }
+  function sourceTotal() {
+    var rows = state.sources.length ? state.sources : ((window.ArchiveData && window.ArchiveData.SEED && window.ArchiveData.SEED.revenueSources) || []);
+    return rows.reduce(function (sum, s) { return sum + Number(s.amount || 0); }, 0);
   }
 
   /* ==========================================================
@@ -135,9 +186,12 @@
     title: 'Dashboard',
     sub: 'Live overview of the archive',
     render: function () {
-      var m = state.metrics || { total_revenue: 0, monthly_revenue: 0, total_orders: 0, avg_order_value: 0, target: CFG.financialTarget };
+      var m = state.metrics || { target: CFG.financialTarget };
       var target = Number(m.target || CFG.financialTarget);
-      var total = Number(m.total_revenue || 0);
+      var total = periodTotal();
+      var current = currentPeriod();
+      var semesters = semestersCovered();
+      var avg = semesters > 0 ? Math.round(total / semesters) : 0;
       var pct = target > 0 ? Math.min((total / target) * 100, 100) : 0;
 
       var pubCount = state.projects.filter(function (p) { return p.visibility !== 'private'; }).length;
@@ -155,10 +209,10 @@
 
       return (
         '<div class="admin-stats">' +
-          statBox('Total Revenue', rp(m.total_revenue)) +
-          statBox('Monthly Revenue', rp(m.monthly_revenue)) +
-          statBox('Completed Orders', String(m.total_orders || 0)) +
-          statBox('Avg Order Value', rp(m.avg_order_value)) +
+          statBox('Total Revenue', rp(total)) +
+          statBox('Current Semester', rp(current ? current.amount : 0)) +
+          statBox('Semesters Recorded', String(semesters)) +
+          statBox('Average per Semester', rp(avg)) +
         '</div>' +
 
         '<div class="admin-panel" style="margin-top:1.2rem">' +
@@ -332,9 +386,42 @@
   /* ---------------- FINANCE ---------------- */
   VIEWS.finance = {
     title: 'Financial Management',
-    sub: 'Private transaction records — never exposed publicly',
+    sub: 'Semester revenue records — the public archive sums these periods',
     render: function () {
-      var m = state.metrics || {};
+      var pr = periodRows();
+      var periods = pr.rows;
+      var total = periodTotal();
+      var current = currentPeriod();
+      var semesters = semestersCovered();
+      var avg = semesters > 0 ? Math.round(total / semesters) : 0;
+      var srcTotal = sourceTotal();
+
+      var periodRowsHtml = periods.map(function (p) {
+        return '<tr>' +
+          '<td class="admin-mono">S' + p.semester + (Number(p.semester_end) !== Number(p.semester) ? '–' + p.semester_end : '') + '</td>' +
+          '<td class="admin-mono">' + esc(p.academic_year || '') + '</td>' +
+          '<td>' + esc(p.label || '') + '</td>' +
+          '<td class="admin-mono">' + esc(String(p.starts_on || '').slice(0, 10)) + ' → ' + esc(String(p.ends_on || '').slice(0, 10)) + '</td>' +
+          '<td><span class="admin-chip admin-chip--' + (p.status === 'upcoming' ? 'pending' : 'completed') + '">' + esc(p.status) + '</span></td>' +
+          '<td class="admin-mono">' + (p.status === 'upcoming' ? '—' : rp(p.amount)) + '</td>' +
+          '<td class="admin-actions">' +
+            (pr.live ? '<button class="admin-icon-btn" data-edit-period="' + esc(p.id) + '" title="Edit"><i data-lucide="pencil"></i></button>' +
+              '<button class="admin-icon-btn admin-icon-btn--danger" data-del-period="' + esc(p.id) + '" title="Delete"><i data-lucide="trash-2"></i></button>' : '') +
+          '</td></tr>';
+      }).join('') || '<tr><td colspan="7" class="admin-empty">No semester records yet.</td></tr>';
+
+      var sourceRows = (state.sources.length ? state.sources : ((window.ArchiveData && window.ArchiveData.SEED && window.ArchiveData.SEED.revenueSources) || []))
+        .map(function (s) {
+          return '<tr>' +
+            '<td>' + esc(s.name || '') + '</td>' +
+            '<td class="admin-mono">' + esc(s.category || 'other') + '</td>' +
+            '<td class="admin-mono">' + rp(s.amount) + '</td>' +
+            '<td class="admin-actions">' +
+              (state.sources.length ? '<button class="admin-icon-btn" data-edit-source="' + esc(s.id) + '" title="Edit"><i data-lucide="pencil"></i></button>' +
+                '<button class="admin-icon-btn admin-icon-btn--danger" data-del-source="' + esc(s.id) + '" title="Delete"><i data-lucide="trash-2"></i></button>' : '') +
+            '</td></tr>';
+        }).join('') || '<tr><td colspan="4" class="admin-empty">No income sources yet.</td></tr>';
+
       var rows = state.transactions.map(function (t) {
         return '<tr>' +
           '<td class="admin-mono">' + esc(t.reference) + '</td>' +
@@ -349,25 +436,55 @@
           '</td></tr>';
       }).join('') || '<tr><td colspan="7" class="admin-empty">No transactions yet. Add your first completed order to start the archive.</td></tr>';
 
+      var ledgerTotal = state.transactions.reduce(function (sum, t) { return sum + Number(t.amount || 0); }, 0);
+
       return (
         '<div class="admin-stats">' +
-          statBox('Total Revenue', rp(m.total_revenue)) +
-          statBox('This Month', rp(m.monthly_revenue)) +
-          statBox('Paid Orders', String(m.total_orders || 0)) +
-          statBox('Avg Order', rp(m.avg_order_value)) +
+          statBox('Total Revenue', rp(total)) +
+          statBox('Current Semester', rp(current ? current.amount : 0)) +
+          statBox('Semesters Recorded', String(semesters)) +
+          statBox('Average per Semester', rp(avg)) +
         '</div>' +
 
         '<div class="state-note" style="margin-top:1rem">' +
-          '<i data-lucide="shield"></i> These records are private. The public site only ever reads the aggregate snapshot ' +
-          '(total, monthly, order count, average) — never client names, notes, or references.</div>' +
+          '<i data-lucide="info"></i> The public archive sums the semester records below — the total is ' +
+          rp(total) + ' across ' + semesters + ' recorded semesters. A period that has no income yet is marked ' +
+          '<strong>upcoming</strong> and is never published as a zero.</div>' +
+
+        (pr.live ? '' : '<div class="state-note" style="margin-top:1rem">' +
+          '<i data-lucide="alert-triangle"></i> The semester records are read-only until ' +
+          '<code>supabase/migrations/007_revenue_periods.sql</code> has been applied. The seeded figures are shown meanwhile.</div>') +
 
         '<div class="admin-panel__head" style="margin-top:1.4rem">' +
-          '<h3>Transactions</h3>' +
+          '<h3>Semester Records</h3>' +
+          (pr.live ? '<button class="btn btn--solid btn--sm" id="addPeriod"><i data-lucide="plus"></i> Add Semester</button>' : '') +
+        '</div>' +
+        '<div class="admin-panel"><div class="admin-table-wrap"><table class="admin-table">' +
+        '<thead><tr><th>Semester</th><th>Year</th><th>Label</th><th>Period</th><th>Status</th><th>Amount</th><th></th></tr></thead>' +
+        '<tbody>' + periodRowsHtml + '</tbody></table></div></div>' +
+
+        '<div class="admin-panel__head" style="margin-top:1.4rem">' +
+          '<h3>Income Composition</h3>' +
+          (state.sources.length ? '<button class="btn btn--solid btn--sm" id="addSource"><i data-lucide="plus"></i> Add Source</button>' : '') +
+        '</div>' +
+        '<div class="admin-panel"><div class="admin-table-wrap"><table class="admin-table">' +
+        '<thead><tr><th>Source</th><th>Kind</th><th>Amount</th><th></th></tr></thead>' +
+        '<tbody>' + sourceRows + '</tbody></table></div></div>' +
+        '<div class="state-note" style="margin-top:.6rem">' +
+          '<i data-lucide="info"></i> The composition describes the same money as the semester records — it is not extra income. ' +
+          'Right now the sources add up to ' + rp(srcTotal) + ' against a total of ' + rp(total) + '.' +
+          ' The split is not attributed to a semester, because there is no supporting information for it.</div>' +
+
+        '<div class="admin-panel__head" style="margin-top:1.4rem">' +
+          '<h3>Private Transaction Ledger</h3>' +
           '<button class="btn btn--solid btn--sm" id="addTx"><i data-lucide="plus"></i> Add Transaction</button>' +
         '</div>' +
         '<div class="admin-panel"><div class="admin-table-wrap"><table class="admin-table">' +
         '<thead><tr><th>Reference</th><th>Client</th><th>Amount</th><th>Type</th><th>Status</th><th>Date</th><th></th></tr></thead>' +
-        '<tbody>' + rows + '</tbody></table></div></div>'
+        '<tbody>' + rows + '</tbody></table></div></div>' +
+        '<div class="state-note" style="margin-top:.6rem">' +
+          '<i data-lucide="shield"></i> These records are private and hold ' + rp(ledgerTotal) + ' in order detail. ' +
+          'The public site never reads them — it only ever shows the semester totals above.</div>'
       );
     },
     mount: function () {
@@ -382,7 +499,7 @@
         b.addEventListener('click', function () {
           var t = state.transactions.find(function (x) { return x.id === b.getAttribute('data-del-tx'); });
           if (!t) return;
-          if (!confirm('Delete transaction ' + t.reference + '? The public metrics will recalculate.')) return;
+          if (!confirm('Delete transaction ' + t.reference + '?')) return;
           client().from('transactions').delete().eq('id', t.id).then(function (res) {
             if (res.error) { toast(res.error.message, 'error'); return; }
             toast('Transaction deleted', 'ok');
@@ -390,8 +507,162 @@
           });
         });
       });
+
+      var addPeriod = $('addPeriod');
+      if (addPeriod) addPeriod.addEventListener('click', function () { openPeriod(null); });
+      document.querySelectorAll('[data-edit-period]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          openPeriod(state.periods.find(function (x) { return x.id === b.getAttribute('data-edit-period'); }));
+        });
+      });
+      document.querySelectorAll('[data-del-period]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var p = state.periods.find(function (x) { return x.id === b.getAttribute('data-del-period'); });
+          if (!p) return;
+          if (!confirm('Delete ' + p.label + '? The public total is recalculated.')) return;
+          client().from('revenue_periods').delete().eq('id', p.id).then(function (res) {
+            if (res.error) { toast(res.error.message, 'error'); return; }
+            toast('Semester deleted', 'ok');
+            refresh();
+          });
+        });
+      });
+
+      var addSource = $('addSource');
+      if (addSource) addSource.addEventListener('click', function () { openSource(null); });
+      document.querySelectorAll('[data-edit-source]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          openSource(state.sources.find(function (x) { return x.id === b.getAttribute('data-edit-source'); }));
+        });
+      });
+      document.querySelectorAll('[data-del-source]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var s = state.sources.find(function (x) { return x.id === b.getAttribute('data-del-source'); });
+          if (!s) return;
+          if (!confirm('Delete "' + s.name + '"?')) return;
+          client().from('revenue_sources').delete().eq('id', s.id).then(function (res) {
+            if (res.error) { toast(res.error.message, 'error'); return; }
+            toast('Source deleted', 'ok');
+            refresh();
+          });
+        });
+      });
     },
   };
+
+  /* ---------------- SEMESTER PERIODS ---------------- */
+  function openPeriod(p) {
+    var isNew = !p;
+    var next = state.periods.length ? Math.max.apply(null, state.periods.map(function (x) { return Number(x.semester || 0); })) + 1 : 1;
+    var v = p || {
+      semester: next, semester_end: next, academic_year: '', label: '',
+      starts_on: '', ends_on: '', status: 'upcoming', amount: '', sort_order: state.periods.length + 1,
+    };
+    if (!v.label) {
+      v.label = Number(v.semester_end) !== Number(v.semester)
+        ? 'Semester ' + v.semester + '–' + v.semester_end
+        : 'Semester ' + v.semester;
+    }
+
+    openModal(isNew ? 'New Semester' : 'Edit Semester',
+      '<form id="periodForm" class="admin-form">' +
+        fInput('semester', 'Semester number', v.semester, true, '5', 'number') +
+        fInput('semester_end', 'Last semester covered', v.semester_end, true, '5', 'number') +
+        fInput('academic_year', 'Academic year', v.academic_year, true, '2026/2027') +
+        fInput('label', 'Label', v.label, true, 'Semester 5') +
+        fInput('starts_on', 'Starts on', String(v.starts_on || '').slice(0, 10), true, '', 'date') +
+        fInput('ends_on', 'Ends on', String(v.ends_on || '').slice(0, 10), true, '', 'date') +
+        fSelect('status', 'Status', v.status, [
+          ['recorded', 'Recorded — has an amount'], ['upcoming', 'Upcoming — no amount yet'],
+        ]) +
+        fInput('amount', 'Amount recorded in this semester (Rupiah)', v.amount, true, '0', 'number') +
+        fInput('sort_order', 'Order', v.sort_order, false, '1', 'number') +
+        '<div class="state-note"><i data-lucide="info"></i> The public total is the sum of every recorded period. ' +
+        'Mark a period as <strong>upcoming</strong> while it has no income — it is then prepared without a fictional figure.</div>' +
+        '<button class="btn btn--solid btn--block" type="submit">' + (isNew ? 'Add Semester' : 'Save Changes') + '</button>' +
+      '</form>'
+    );
+
+    $('periodForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var d = readForm($('periodForm'));
+      var semester = Math.max(1, Math.round(Number(d.semester) || 1));
+      var semesterEnd = Math.max(semester, Math.round(Number(d.semester_end) || semester));
+      var payload = {
+        semester: semester,
+        semester_end: semesterEnd,
+        academic_year: d.academic_year,
+        label: d.label,
+        starts_on: d.starts_on,
+        ends_on: d.ends_on,
+        status: d.status,
+        amount: Math.max(0, Math.round(Number(d.amount) || 0)),
+        sort_order: Math.round(Number(d.sort_order) || 0),
+      };
+      if (!payload.academic_year || !payload.starts_on || !payload.ends_on) {
+        toast('Academic year and both dates are required', 'error');
+        return;
+      }
+      if (payload.ends_on < payload.starts_on) {
+        toast('The period must end after it starts', 'error');
+        return;
+      }
+
+      var q = isNew
+        ? client().from('revenue_periods').insert(payload)
+        : client().from('revenue_periods').update(payload).eq('id', p.id);
+
+      q.then(function (res) {
+        if (res.error) { toast(res.error.message, 'error'); return; }
+        closeModal();
+        toast(isNew ? 'Semester added — the public total is recalculated' : 'Semester saved', 'ok');
+        refresh();
+      });
+    });
+  }
+
+  /* ---------------- INCOME COMPOSITION ---------------- */
+  function openSource(s) {
+    var isNew = !s;
+    var v = s || { name: '', category: 'coding', amount: '', sort_order: state.sources.length + 1 };
+
+    openModal(isNew ? 'New Income Source' : 'Edit Income Source',
+      '<form id="sourceForm" class="admin-form">' +
+        fInput('name', 'Source', v.name, true, 'Pure coding — website packages') +
+        fSelect('category', 'Kind', v.category, [
+          ['coding', 'Pure coding'], ['other', 'Other work (internship, school work, freelance)'],
+        ]) +
+        fInput('amount', 'Amount (Rupiah)', v.amount, true, '35000000', 'number') +
+        fInput('sort_order', 'Order', v.sort_order, false, '1', 'number') +
+        '<div class="state-note"><i data-lucide="info"></i> The composition describes the money that is already counted ' +
+        'in the semester records. It is not extra income, and it is deliberately not attributed to a semester.</div>' +
+        '<button class="btn btn--solid btn--block" type="submit">' + (isNew ? 'Add Source' : 'Save Changes') + '</button>' +
+      '</form>'
+    );
+
+    $('sourceForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var d = readForm($('sourceForm'));
+      var payload = {
+        name: d.name,
+        category: d.category,
+        amount: Math.max(0, Math.round(Number(d.amount) || 0)),
+        sort_order: Math.round(Number(d.sort_order) || 0),
+      };
+      if (!payload.name) { toast('A source name is required', 'error'); return; }
+
+      var q = isNew
+        ? client().from('revenue_sources').insert(payload)
+        : client().from('revenue_sources').update(payload).eq('id', s.id);
+
+      q.then(function (res) {
+        if (res.error) { toast(res.error.message, 'error'); return; }
+        closeModal();
+        toast(isNew ? 'Source added' : 'Source saved', 'ok');
+        refresh();
+      });
+    });
+  }
 
   function openTx(t) {
     var isNew = !t;
@@ -448,7 +719,7 @@
       q.then(function (res) {
         if (res.error) { toast(res.error.message, 'error'); return; }
         closeModal();
-        toast(isNew ? 'Transaction added — public metrics recalculated' : 'Transaction saved', 'ok');
+        toast(isNew ? 'Transaction added to the private ledger' : 'Transaction saved', 'ok');
         refresh();
       });
     });
@@ -1009,6 +1280,7 @@
     // Live refresh of the metrics panel
     var channel = client().channel('admin-realtime')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions' }, function () { refresh(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'revenue_periods' }, function () { refresh(); })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'projects' }, function () { refresh(); })
       .subscribe();
   }

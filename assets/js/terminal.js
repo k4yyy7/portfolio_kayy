@@ -135,10 +135,11 @@
           write('Add your project URL and anon key in <span class="term__line--key">assets/js/config.js</span> to enable it.', 'err', out);
           return;
         }
-        writeKV('Total revenue   ', window.ArchiveFinance.format(m.totalRevenue), out);
-        writeKV('Monthly revenue', window.ArchiveFinance.format(m.monthlyRevenue), out);
-        writeKV('Completed orders', String(m.totalOrders), out);
-        writeKV('Average order  ', window.ArchiveFinance.format(m.avgOrderValue), out);
+        writeKV('Total revenue    ', window.ArchiveFinance.format(m.totalRevenue), out);
+        writeKV('Current semester', window.ArchiveFinance.format(m.currentPeriodRevenue) +
+          (m.currentPeriodLabel ? ' · ' + m.currentPeriodLabel : ''), out);
+        writeKV('Semesters        ', String(m.recordedPeriods), out);
+        writeKV('Average semester ', window.ArchiveFinance.format(m.avgPeriodRevenue), out);
       });
     },
 
@@ -150,10 +151,10 @@
         writeKV('Brand        ', 'KAYY.DEV', out);
         writeKV('Target       ', window.ArchiveFinance.format(target_), out);
         writeKV('Realised     ', window.ArchiveFinance.format(m.totalRevenue || 0), out);
-        writeKV('Orders       ', String(m.totalOrders || 0), out);
+        writeKV('Semesters   ', String(m.recordedPeriods || 0), out);
         if (!m.connected) {
-          write('No financial records are connected, so the archive shows zero.', 'err', out);
-          write('Only completed, paid orders are counted — nothing is estimated.', 'err', out);
+          write('No database is connected, so the archive falls back to the local semester record.', 'err', out);
+          write('The running total is the sum of the recorded semesters — nothing is estimated.', 'err', out);
         }
       });
     },

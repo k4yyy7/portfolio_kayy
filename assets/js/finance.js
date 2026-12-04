@@ -1,11 +1,11 @@
 /* ============================================================
    THE BLACK ARCHIVE — finance.js
-   The Money Archive: live aggregate revenue, Rp100,000,000 goal,
-   custom SVG chart, monthly history, milestone timeline.
+   The Money Archive: the revenue journey semester by semester,
+   Rp100,000,000 goal, custom SVG chart, history, milestone timeline.
 
    PRIVACY: this module NEVER reads the private `transactions`
    table. It reads only the public aggregate views
-   (`public_metrics`, `public_revenue_monthly`, `public_milestones`).
+   (`public_metrics`, `public_revenue_periods`, `public_milestones`).
    ============================================================ */
 
 (function () {
@@ -14,7 +14,7 @@
   var D = window.ArchiveData;
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var state = { metrics: null, year: 'all', month: 'all' };
+  var state = { metrics: null, year: 'all', semester: 'all' };
 
   /* ---------------- FORMATTING ---------------- */
   function rp(n) {
@@ -35,6 +35,32 @@
     return 'Rp' + v.toLocaleString('id-ID');
   }
 
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  /* '2026-09-01' → 'Sep 2026' */
+  function monthYear(ymd) {
+    if (!ymd) return '';
+    var parts = String(ymd).split('-');
+    var mi = parseInt(parts[1], 10) - 1;
+    return (MONTHS[mi] || '') + ' ' + (parts[0] || '');
+  }
+
+  /* The range a period covers, e.g. 'Sep 2026 – Feb 2027' */
+  function periodRange(p) {
+    if (!p) return '';
+    var a = monthYear(p.startsOn);
+    var b = monthYear(p.endsOn);
+    if (!a || !b) return '';
+    return a === b ? a : a + ' – ' + b;
+  }
+
+  /* 'S1–2', 'S3' — the short form used on the chart axis */
+  function shortLabel(p) {
+    if (!p) return '';
+    if (p.semesterEnd && p.semesterEnd !== p.semester) return 'S' + p.semester + '–' + p.semesterEnd;
+    return 'S' + p.semester;
+  }
+
   /* ---------------- ANIMATED COUNTER ---------------- */
   function countUp(el, target, fmt) {
     var to = Number(target || 0);
@@ -52,26 +78,30 @@
     requestAnimationFrame(step);
   }
 
-  /* ---------------- FILTERED MONTHLY SERIES ---------------- */
-  function series() {
+  /* ---------------- FILTERED PERIOD SERIES ---------------- */
+  function allPeriods() {
     var m = state.metrics;
     if (!m) return [];
-    var rows = (m.monthly || []).slice();
+    return (m.periods || []).slice().sort(function (a, b) {
+      return (a.sortOrder || 0) - (b.sortOrder || 0);
+    });
+  }
+
+  function series() {
+    var rows = allPeriods();
     if (state.year !== 'all') {
-      rows = rows.filter(function (r) { return String(r.month).slice(0, 4) === state.year; });
+      rows = rows.filter(function (r) { return r.academicYear === state.year; });
     }
-    if (state.month !== 'all') {
-      rows = rows.filter(function (r) { return String(r.month).slice(0, 7) === state.month; });
+    if (state.semester !== 'all') {
+      rows = rows.filter(function (r) { return r.id === state.semester; });
     }
     return rows;
   }
 
-  function monthLabel(ym) {
-    if (!ym) return '';
-    var parts = String(ym).split('-');
-    var names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    var mi = parseInt(parts[1], 10) - 1;
-    return (names[mi] || '') + ' ' + (parts[0] || '').slice(2);
+  /* The periods that carry an amount — an upcoming period is never plotted
+     as a zero, because it does not have one yet. */
+  function earned() {
+    return series().filter(function (r) { return r.status !== 'upcoming'; });
   }
 
   /* ---------------- SVG CHART ---------------- */
@@ -79,12 +109,12 @@
     var wrap = document.getElementById('revenueChart');
     if (!wrap) return;
 
-    var rows = series();
+    var rows = earned();
     var tip = wrap.querySelector('.chart__tip');
 
     if (!rows.length) {
       wrap.innerHTML =
-        '<div class="chart-empty">No revenue recorded yet — data appears here once the first completed transaction is added.</div>';
+        '<div class="chart-empty">No revenue recorded yet — data appears here once a semester has been recorded.</div>';
       return;
     }
 
@@ -93,7 +123,7 @@
     var innerW = W - padL - padR;
     var innerH = H - padT - padB;
 
-    var max = Math.max.apply(null, rows.map(function (r) { return r.revenue; }));
+    var max = Math.max.apply(null, rows.map(function (r) { return r.amount; }));
     if (max <= 0) max = 1;
     // Round max up to a clean axis value
     var mag = Math.pow(10, Math.floor(Math.log(max) / Math.LN10));
@@ -105,7 +135,7 @@
     }
     function y(v) { return padT + innerH - (v / niceMax) * innerH; }
 
-    var pts = rows.map(function (r, i) { return [x(i), y(r.revenue)]; });
+    var pts = rows.map(function (r, i) { return [x(i), y(r.amount)]; });
 
     var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
 
@@ -128,7 +158,7 @@
     var xlabels = '';
     rows.forEach(function (r, i) {
       if (i % every !== 0 && i !== rows.length - 1) return;
-      xlabels += '<text class="chart__axis-label" x="' + x(i).toFixed(1) + '" y="' + (H - 14) + '" text-anchor="middle">' + monthLabel(r.month) + '</text>';
+      xlabels += '<text class="chart__axis-label" x="' + x(i).toFixed(1) + '" y="' + (H - 14) + '" text-anchor="middle">' + shortLabel(r) + '</text>';
     });
 
     var dots = pts.map(function (p, i) {
@@ -144,7 +174,7 @@
     }).join('');
 
     wrap.innerHTML =
-      '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Monthly revenue chart" preserveAspectRatio="none">' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Revenue per semester chart" preserveAspectRatio="none">' +
         '<defs>' +
           '<linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">' +
             '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"></stop>' +
@@ -177,10 +207,10 @@
       hit.addEventListener('mouseenter', function () {
         var i = parseInt(this.getAttribute('data-i'), 10);
         var r = rows[i];
-        tip.innerHTML = monthLabel(r.month) + ' · <b>' + rp(r.revenue) + '</b>' +
-          (r.orders ? ' · ' + r.orders + ' order' + (r.orders === 1 ? '' : 's') : '');
+        tip.innerHTML = r.label + ' · <b>' + rp(r.amount) + '</b>' +
+          (periodRange(r) ? ' · ' + periodRange(r) : '');
         tip.style.left = ((x(i) / W) * 100) + '%';
-        tip.style.top = ((y(r.revenue) / H) * 100) + '%';
+        tip.style.top = ((y(r.amount) / H) * 100) + '%';
         tip.classList.add('is-show');
       });
       hit.addEventListener('mouseleave', function () { tip.classList.remove('is-show'); });
@@ -204,9 +234,11 @@
     };
 
     set('mTotal', total, rp, true);
-    set('mMonthly', Number(m.monthlyRevenue || 0), rp, true);
-    set('mOrders', Number(m.totalOrders || 0), function (v) { return Math.round(v).toLocaleString('id-ID'); }, true);
-    set('mAov', Number(m.avgOrderValue || 0), rp, true);
+    set('mCurrentPeriod', Number(m.currentPeriodRevenue || 0), rp, true);
+    set('mRecordedPeriods', Number(m.recordedPeriods || 0), function (v) {
+      return Math.round(v).toLocaleString('id-ID');
+    }, true);
+    set('mAvgPeriod', Number(m.avgPeriodRevenue || 0), rp, true);
 
     var goalVal = document.getElementById('mGoalVal');
     if (goalVal) countUp(goalVal, pct, function (v) { return v.toFixed(2) + '%'; });
@@ -230,16 +262,31 @@
         : '';
     }
 
+    /* The footers say where each number comes from. */
+    var periods = allPeriods();
+    var recorded = Number(m.recordedPeriods || 0);
+    var upcoming = periods.filter(function (p) { return p.status === 'upcoming'; }).length;
+    var current = periods.filter(function (p) { return p.label === m.currentPeriodLabel; })[0];
+
+    var foot = function (id, text) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+    foot('mTotalFoot', 'accumulated across ' + recorded + ' recorded semester' + (recorded === 1 ? '' : 's'));
+    foot('mCurrentFoot', current ? current.label + ' · ' + periodRange(current) : 'no period recorded yet');
+    foot('mRecordedFoot', upcoming ? 'of ' + (recorded + upcoming) + ' semesters' : 'every semester so far');
+    foot('mAvgFoot', 'across ' + recorded + ' recorded semester' + (recorded === 1 ? '' : 's'));
+
     var note = document.getElementById('mConnectionNote');
     if (note) {
       if (m.connected) {
         var zero = Number(m.totalRevenue || 0) === 0;
         note.innerHTML = zero
-          ? '<i data-lucide="radio"></i> Live — but no completed transactions yet, so every figure is still zero. Add one in the Control Room.'
-          : '<i data-lucide="radio"></i> Live · updated via Supabase Realtime';
+          ? '<i data-lucide="radio"></i> Live — but no semester has been recorded yet, so every figure is still zero. Add one in the Control Room.'
+          : '<i data-lucide="radio"></i> Live · semester records via Supabase Realtime';
         note.classList.remove('is-offline');
       } else {
-        note.innerHTML = '<i data-lucide="plug-zap"></i> Supabase not connected — figures stay at zero until you add a project and enter transactions in the admin panel.';
+        note.innerHTML = '<i data-lucide="plug-zap"></i> Supabase not connected — the archive falls back to the local semester record.';
         note.classList.add('is-offline');
       }
       if (window.lucide) window.lucide.createIcons();
@@ -250,20 +297,39 @@
   function renderHistory() {
     var list = document.getElementById('revenueHistory');
     if (!list) return;
-    var rows = series().slice().reverse();
+
+    var rows = series();
     if (!rows.length) {
-      list.innerHTML = '<div class="empty" style="padding:2rem 1rem;"><p>No monthly milestones recorded yet.</p></div>';
+      list.innerHTML = '<div class="empty" style="padding:2rem 1rem;"><p>No semester recorded yet.</p></div>';
       return;
     }
-    list.innerHTML = rows.map(function (r) {
+
+    /* The recorded periods read as a journey (latest first), then the
+       periods that are prepared but still empty. */
+    var recorded = rows.filter(function (r) { return r.status !== 'upcoming'; }).reverse();
+    var upcoming = rows.filter(function (r) { return r.status === 'upcoming'; });
+
+    var items = recorded.map(function (r) {
       return '<div class="tl-item">' +
         '<div class="tl-item__dot"></div>' +
         '<div>' +
-          '<div class="tl-item__date">' + monthLabel(r.month) + '</div>' +
-          '<div class="tl-item__title">' + rp(r.revenue) + '</div>' +
-          '<div class="tl-item__desc">' + (r.orders || 0) + ' completed order' + (r.orders === 1 ? '' : 's') + '</div>' +
+          '<div class="tl-item__date">' + periodRange(r) + '</div>' +
+          '<div class="tl-item__title">' + rp(r.amount) + '</div>' +
+          '<div class="tl-item__desc">' + r.label + ' · ' + r.academicYear + '</div>' +
         '</div></div>';
     }).join('');
+
+    items += upcoming.map(function (r) {
+      return '<div class="tl-item">' +
+        '<div class="tl-item__dot"></div>' +
+        '<div>' +
+          '<div class="tl-item__date">' + periodRange(r) + '</div>' +
+          '<div class="tl-item__title">' + r.label + '</div>' +
+          '<div class="tl-item__desc">Upcoming period · no revenue recorded yet</div>' +
+        '</div></div>';
+    }).join('');
+
+    list.innerHTML = items;
   }
 
   function renderMilestones() {
@@ -288,58 +354,65 @@
 
   /* ---------------- FILTERS ---------------- */
   function initFilters() {
-    var monthSel = document.getElementById('monthFilter');
     var yearSel = document.getElementById('yearFilter');
+    var semSel = document.getElementById('semesterFilter');
     var m = state.metrics;
     if (!m) return;
 
-    var months = (m.monthly || []).map(function (r) { return String(r.month).slice(0, 7); });
+    var periods = allPeriods();
     var years = [];
-    months.forEach(function (mo) {
-      var y = mo.slice(0, 4);
-      if (years.indexOf(y) === -1) years.push(y);
+    periods.forEach(function (p) {
+      if (p.academicYear && years.indexOf(p.academicYear) === -1) years.push(p.academicYear);
     });
 
-    // Rebuild the option lists whenever the available months change — the
+    // Rebuild the option lists whenever the available periods change — the
     // first render can happen before Supabase data has arrived.
-    var signature = months.join(',');
-    if (monthSel && monthSel.dataset.sig !== signature) {
-      monthSel.innerHTML = '<option value="all">All months</option>' +
-        months.slice().reverse().map(function (mo) {
-          return '<option value="' + mo + '">' + monthLabel(mo) + '</option>';
-        }).join('');
-      monthSel.dataset.sig = signature;
-      if (state.month !== 'all' && months.indexOf(state.month) === -1) state.month = 'all';
-      monthSel.value = state.month;
-    }
+    var signature = periods.map(function (p) { return p.id + ':' + p.academicYear; }).join(',');
     if (yearSel && yearSel.dataset.sig !== signature) {
       yearSel.innerHTML = '<option value="all">All years</option>' +
-        years.slice().reverse().map(function (y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
+        years.slice().reverse().map(function (y) {
+          return '<option value="' + y + '">' + y + '</option>';
+        }).join('');
       yearSel.dataset.sig = signature;
       if (state.year !== 'all' && years.indexOf(state.year) === -1) state.year = 'all';
       yearSel.value = state.year;
     }
-
-    if (monthSel && !monthSel.dataset.bound) {
-      monthSel.dataset.bound = '1';
-      monthSel.addEventListener('change', function () {
-        state.month = this.value;
-        if (state.month !== 'all' && yearSel && yearSel.value !== 'all' &&
-            String(state.month).slice(0, 4) !== yearSel.value) {
-          yearSel.value = 'all';
-          state.year = 'all';
-        }
-        refreshChart();
-      });
+    if (semSel && semSel.dataset.sig !== signature) {
+      semSel.innerHTML = '<option value="all">All semesters</option>' +
+        periods.map(function (p) {
+          return '<option value="' + p.id + '">' + p.label + '</option>';
+        }).join('');
+      semSel.dataset.sig = signature;
+      if (state.semester !== 'all' && !periods.some(function (p) { return p.id === state.semester; })) {
+        state.semester = 'all';
+      }
+      semSel.value = state.semester;
     }
+
     if (yearSel && !yearSel.dataset.bound) {
       yearSel.dataset.bound = '1';
       yearSel.addEventListener('change', function () {
         state.year = this.value;
-        if (state.year !== 'all' && monthSel && monthSel.value !== 'all' &&
-            String(monthSel.value).slice(0, 4) !== state.year) {
-          monthSel.value = 'all';
-          state.month = 'all';
+        if (state.year !== 'all' && semSel && state.semester !== 'all') {
+          var picked = allPeriods().filter(function (p) { return p.id === state.semester; })[0];
+          if (!picked || picked.academicYear !== state.year) {
+            semSel.value = 'all';
+            state.semester = 'all';
+          }
+        }
+        refreshChart();
+      });
+    }
+    if (semSel && !semSel.dataset.bound) {
+      semSel.dataset.bound = '1';
+      semSel.addEventListener('change', function () {
+        state.semester = this.value;
+        if (state.semester !== 'all' && yearSel) {
+          var picked = allPeriods().filter(function (p) { return p.id === state.semester; })[0];
+          if (picked && picked.academicYear) {
+            yearSel.value = picked.academicYear;
+            state.year = picked.academicYear;
+          }
         }
         refreshChart();
       });
@@ -365,7 +438,7 @@
   function init() {
     var m = document.getElementById('mTotal');
     if (m) {
-      ['mTotal', 'mMonthly', 'mOrders', 'mAov'].forEach(function (id) {
+      ['mTotal', 'mCurrentPeriod', 'mRecordedPeriods', 'mAvgPeriod'].forEach(function (id) {
         var el = document.getElementById(id);
         if (el) el.textContent = '—';
       });

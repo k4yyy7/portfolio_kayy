@@ -141,18 +141,33 @@ function log(label, obj) { console.log(label + ': ' + JSON.stringify(obj)); }
   const bizPane = await page.evaluate(() => (document.querySelector('.pane.is-active') || {}).id);
   ok('activity bar opens business pane', bizPane === 'money', bizPane);
 
-  /* money pane honest zero state */
+  /* money pane — the semester journey */
   const money = await page.evaluate(() => {
     const q = (s) => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; };
     return {
-      total: q('#mTotal'), monthly: q('#mMonthly'), orders: q('#mOrders'), aov: q('#mAov'),
+      total: q('#mTotal'), current: q('#mCurrentPeriod'), semesters: q('#mRecordedPeriods'), avg: q('#mAvgPeriod'),
       goal: q('#mGoalVal'), note: q('#mConnectionNote'),
+      totalFoot: q('#mTotalFoot'), currentFoot: q('#mCurrentFoot'),
       milestones: document.querySelectorAll('#milestoneList > *').length,
       history: document.querySelectorAll('#revenueHistory > *').length,
+      historyText: q('#revenueHistory'),
+      chartPoints: document.querySelectorAll('#revenueChart .chart__pt').length,
+      axis: Array.from(document.querySelectorAll('#revenueChart .chart__axis-label'))
+        .map((n) => n.textContent).filter((t) => /^S/.test(t)),
+      years: Array.from(document.querySelectorAll('#yearFilter option')).map((o) => o.textContent),
+      semestersOptions: Array.from(document.querySelectorAll('#semesterFilter option')).map((o) => o.textContent),
     };
   });
   log('MONEY PANE', money);
-  ok('money shows zero, not fabricated revenue', /0/.test(money.total || ''), money.total);
+  ok('money shows the semester total', /70\.350\.000/.test(money.total || ''), money.total);
+  ok('money shows the current semester', /61\.500\.000/.test(money.current || ''), money.current);
+  ok('money counts the recorded semesters', money.semesters === '5', money.semesters);
+  ok('money total foot names the recorded semesters', /5 recorded semesters/.test(money.totalFoot || ''), money.totalFoot);
+  ok('revenue chart plots one point per earned semester', money.chartPoints === 4, money.chartPoints);
+  ok('revenue chart axis is labelled by semester', money.axis.join(',') === 'S1–2,S3,S4,S5', money.axis.join(','));
+  ok('history lists every period, upcoming included', money.history === 7, money.history);
+  ok('history marks the upcoming periods', /Upcoming period/.test(money.historyText || ''), money.historyText);
+  ok('semester filter lists all periods', money.semestersOptions.length === 8, money.semestersOptions.join(','));
   ok('money connection note present', !!money.note, money.note);
 
   /* AI squad */

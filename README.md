@@ -41,7 +41,7 @@ Every entry in the tree opens a real pane. Clicking a project category opens the
 | `projects/personal-projects.js` | Project Vault | Personal projects. |
 | `projects/experiments.js` | Project Vault | Experiments. |
 | `skills.json` | Skills | 21 real skills in 5 groups — no invented proficiency scores. |
-| `business.js` | Money Archive | Revenue, orders, AOV, goal ladder, SVG chart, history, milestones. |
+| `business.js` | Money Archive | Revenue per semester, semester filters, SVG chart, history, milestones. |
 | `my-team.js` | My AI Squad | Claude, ChatGPT, BlackBox AI, Antigravity — the four tools actually used. |
 | `music/coding-radio.js` | Coding Radio | Playlist picker, queue and the player. |
 | `mindset.js` | Obsession Room | The 10 real statements with a progress bar and active-line marker. |
@@ -129,9 +129,9 @@ robots.txt                     Allows the site, blocks /admin
 index.html                    Rebuilt as the workspace shell. The old scroll version is index-legacy.html.
 assets/css/theme.css          IDE design tokens (#0D1117 palette + syntax accents)
 assets/js/config.js           Supabase URL + anon key, brand strings, financial target
-assets/js/data.js             Supabase client, seed data, queries, Realtime, AI squad seed
+assets/js/data.js             Supabase client, seed data (incl. the semester revenue record), queries, Realtime, AI squad seed
 assets/js/main.js             Boot, hero, profile, settings, pane wiring
-assets/js/finance.js          Money Archive — metrics, SVG chart, filters, history
+assets/js/finance.js          Money Archive — semester metrics, SVG chart, filters, history
 assets/js/music.js            Coding Radio — player, queue, docking, persistence
 assets/js/obsession.js        Obsession Room, now pane-scoped
 assets/js/projects.js         Project Vault — filter, search, sort, modal
@@ -163,7 +163,7 @@ window.ARCHIVE_CONFIG = {
 
 They live at **Supabase Dashboard → Project Settings → API**.
 
-**Empty them and the site runs in local mode** — real seeded project data, zeroed finances with an explicit "Supabase not connected" notice. `.env.example` documents the same two values for deployments that inject environment variables.
+**Empty them and the site runs in local mode** — real seeded project data, the seeded semester revenue record with an explicit "Supabase not connected" notice. `.env.example` documents the same two values for deployments that inject environment variables.
 
 The site probes the database on load. If the project is reachable but the SQL migrations have not been run, it says so in the **PROBLEMS** panel and keeps running on the local seed instead of failing.
 
@@ -179,7 +179,7 @@ The site probes the database on load. If the project is reachable but the SQL mi
 | --- | --- | --- |
 | `moth-to-a-flame.mp3` is 0 bytes | repo root | The player detects it and skips the track. Replace the file with a real MP3. |
 | Change the admin password | Supabase Dashboard → Authentication → Users | The first password was set once and should be replaced with your own. |
-| Add your first revenue transaction | `/admin/login.html` → Finance | Until then every financial figure honestly reads `Rp0`. |
+| Apply `007_revenue_periods.sql` | Supabase → SQL Editor | Until it runs, the site shows the seeded semester record and the admin shows it read-only. |
 
 ---
 
@@ -196,6 +196,8 @@ The site probes the database on load. If the project is reachable but the SQL mi
    | 3 | `supabase/migrations/003_storage.sql` | Creates the four storage buckets and their policies. |
    | 4 | `supabase/migrations/004_seed_projects.sql` | Imports your real projects from the old site so the vault is populated immediately. |
    | 5 | `supabase/migrations/005_seed_experience.sql` | Imports the real experience entries so the Control Room shows them. |
+   | 6 | `supabase/migrations/006_seed_web_gift_packages.sql` | Imports the private web gift packages. |
+   | 7 | `supabase/migrations/007_revenue_periods.sql` | The semester revenue model: `revenue_periods`, `revenue_sources`, the `public_revenue_periods` view, and the period-based metrics refresh. |
 
 4. Migrations are idempotent — re-running them is safe.
 
@@ -238,24 +240,35 @@ The `is_admin` flag can only be granted by SQL — the website can never set it.
 
 ---
 
-## 8. Adding your first revenue transaction
+## 8. Recording revenue
+
+Revenue is published as a **semester journey**, not as one lump sum. Three layers, each with a different audience:
+
+| Layer | Table | Visible to | Holds |
+| --- | --- | --- | --- |
+| Semester records | `revenue_periods` | public (via `public_revenue_periods`) | one row per semester (or semester pair), its date range, its amount, and whether it is `recorded` or `upcoming` |
+| Income composition | `revenue_sources` | admins only | where the money came from — pure coding, internship, school work, other freelance |
+| Transaction ledger | `transactions` | admins only | the private order detail behind each period |
+
+**Public totals are computed from the semester records**, never typed in by hand: the total is the sum of the `recorded` periods, the current-period figure is the period containing today, the semester count is the number of semesters covered, and the average is total ÷ semesters. Edit a semester row and every number on the public site moves with it.
+
+**Semester 1–2 is a single row**, because that is how the income was reported. It is never split without a reason.
+
+To record a new period:
 
 1. Sign in at `/admin/login.html`.
 2. Open **Finance** in the sidebar.
-3. Click **ADD TRANSACTION**.
-4. Fill in:
-   - **Reference** — e.g. `INV-001`
-   - **Client name** — private, never shown publicly
-   - **Amount** — in Rupiah, plain number (`15000000` = Rp15,000,000)
-   - **Type** — `full_payment`, `down_payment`, `refund`, or `adjustment`
-   - **Status** — `completed`, `pending`, or `cancelled`
-   - **Date** and optional **notes**
-5. Save.
+3. In **Semester Records**, click **ADD PERIOD** and fill in the semester, its date range, the amount, and the status.
+4. Save.
 
-The `refresh_public_metrics()` trigger fires automatically and updates `public_metrics`, `public_revenue_monthly`, and `public_milestones`. The public site picks the change up over Realtime within a second or two — no refresh needed.
+Set the status to `upcoming` for a period that has not been earned yet — it stays in the list as an empty state, and it contributes nothing to the total.
+
+To add the private detail behind a period, use **ADD TRANSACTION** in the same view. The `refresh_public_metrics()` trigger fires automatically and updates `public_metrics`, `public_revenue_periods`, and `public_milestones`. The public site picks the change up over Realtime within a second or two — no refresh needed.
 
 **The counting rules, so the numbers mean something:**
-- Only `payment_status = 'completed'` counts toward revenue, orders, and AOV.
+- A semester record counts only when its status is `recorded`.
+- `upcoming` periods are shown but never counted.
+- In the private ledger, only `payment_status = 'completed'` counts.
 - A `refund` **subtracts** from the total.
 - An `adjustment` **adds** to the total.
 - `pending` and `cancelled` are recorded but never counted.
@@ -376,7 +389,9 @@ The suite covers the shell, the explorer, tab open/close/switch, pane routing, t
 | --- | --- |
 | `transactions` | No public read policy. Visible only to authenticated admins. |
 | `profiles` | No anonymous read policy. The public site reads the `public_profile` VIEW, which returns one row and no `is_admin` flag. |
-| `public_metrics` / `public_revenue_monthly` / `public_milestones` | Aggregate only — sums, counts, and milestone titles. No client data. |
+| `public_metrics` / `public_revenue_periods` / `public_milestones` | Aggregate only — sums, counts, semester totals, and milestone titles. No client data. |
+| `revenue_periods` | Public read only through `public_revenue_periods`, and only when `site_settings.public_revenue` is on. |
+| `revenue_sources` | No public read policy. The income composition is admin-only. |
 | `is_admin` | Granted only by SQL. The client API cannot write it. |
 | Admin routes | Supabase Auth session + `is_admin` check on every view. |
 | `profile-assets` bucket | Private bucket, admin-only read/write. |

@@ -77,6 +77,36 @@
     return 1 + Math.floor(months / 6);
   }
 
+  /* The real semester journey, as recorded by the owner.
+     Semester 1 and 2 are one period because that is the figure the owner
+     keeps — splitting it would invent a number that was never given.
+     Semester 6, 7 and 8 are prepared as upcoming periods with no amount. */
+  var REVENUE_PERIODS = [
+    { id: 'seed-sem-1-2', semester: 1, semesterEnd: 2, academicYear: '2024/2025', label: 'Semester 1–2',
+      startsOn: '2024-09-01', endsOn: '2025-08-31', status: 'recorded', amount: 200000, sortOrder: 1 },
+    { id: 'seed-sem-3', semester: 3, semesterEnd: 3, academicYear: '2025/2026', label: 'Semester 3',
+      startsOn: '2025-09-01', endsOn: '2026-02-28', status: 'recorded', amount: 2250000, sortOrder: 2 },
+    { id: 'seed-sem-4', semester: 4, semesterEnd: 4, academicYear: '2025/2026', label: 'Semester 4',
+      startsOn: '2026-03-01', endsOn: '2026-08-31', status: 'recorded', amount: 6400000, sortOrder: 3 },
+    { id: 'seed-sem-5', semester: 5, semesterEnd: 5, academicYear: '2026/2027', label: 'Semester 5',
+      startsOn: '2026-09-01', endsOn: '2027-02-28', status: 'recorded', amount: 61500000, sortOrder: 4 },
+    { id: 'seed-sem-6', semester: 6, semesterEnd: 6, academicYear: '2026/2027', label: 'Semester 6',
+      startsOn: '2027-03-01', endsOn: '2027-08-31', status: 'upcoming', amount: 0, sortOrder: 5 },
+    { id: 'seed-sem-7', semester: 7, semesterEnd: 7, academicYear: '2027/2028', label: 'Semester 7',
+      startsOn: '2027-09-01', endsOn: '2028-02-29', status: 'upcoming', amount: 0, sortOrder: 6 },
+    { id: 'seed-sem-8', semester: 8, semesterEnd: 8, academicYear: '2027/2028', label: 'Semester 8',
+      startsOn: '2028-03-01', endsOn: '2028-08-31', status: 'upcoming', amount: 0, sortOrder: 7 },
+  ];
+
+  /* The composition of that same money. These rows describe the income that
+     is already counted in the periods — they are not extra income, and they
+     are deliberately not attributed to a semester. */
+  var REVENUE_SOURCES = [
+    { id: 'seed-src-1', name: 'Pure coding — website packages', category: 'coding', amount: 35000000, sortOrder: 1 },
+    { id: 'seed-src-2', name: 'Pure coding — custom website development', category: 'coding', amount: 17000000, sortOrder: 2 },
+    { id: 'seed-src-3', name: 'Internship, school work & other freelance', category: 'other', amount: 18350000, sortOrder: 3 },
+  ];
+
   var SEED = {
     profile: {
       name: 'Naura Khairun Nisa',
@@ -550,17 +580,21 @@
       },
     ],
 
-    /* No revenue figures are seeded. The financial dashboard starts
-       at Rp0 until real transactions are entered in the admin. */
+    /* The revenue record is the semester journey. The running total is the
+       sum of the recorded periods, so it always matches the semester data. */
     finance: {
       connected: false,
-      totalRevenue: 0,
-      monthlyRevenue: 0,
-      totalOrders: 0,
-      avgOrderValue: 0,
-      monthly: [],
+      totalRevenue: 70350000,
+      currentPeriodRevenue: 61500000,
+      recordedPeriods: 5,
+      avgPeriodRevenue: 14070000,
+      target: CFG.financialTarget,
+      periods: REVENUE_PERIODS,
+      sources: REVENUE_SOURCES,
       milestones: [],
     },
+    revenuePeriods: REVENUE_PERIODS,
+    revenueSources: REVENUE_SOURCES,
   };
 
   /* ==========================================================
@@ -615,11 +649,62 @@
   function mapMetric(row) {
     return {
       totalRevenue: Number(row.total_revenue || 0),
-      monthlyRevenue: Number(row.monthly_revenue || 0),
-      totalOrders: Number(row.total_orders || 0),
-      avgOrderValue: Number(row.avg_order_value || 0),
+      currentPeriodRevenue: Number(
+        row.current_period_revenue != null ? row.current_period_revenue : row.monthly_revenue || 0
+      ),
+      recordedPeriods: Number(
+        row.recorded_periods != null ? row.recorded_periods : row.total_orders || 0
+      ),
+      avgPeriodRevenue: Number(
+        row.avg_period_revenue != null ? row.avg_period_revenue : row.avg_order_value || 0
+      ),
       target: Number(row.target || CFG.financialTarget),
       updatedAt: row.updated_at,
+    };
+  }
+
+  function mapPeriod(row) {
+    return {
+      id: row.id,
+      label: row.label || '',
+      semester: Number(row.semester || 0),
+      semesterEnd: Number(row.semester_end || row.semester || 0),
+      academicYear: row.academic_year || '',
+      startsOn: row.starts_on || '',
+      endsOn: row.ends_on || '',
+      status: row.status || 'recorded',
+      amount: Number(row.amount || 0),
+      sortOrder: Number(row.sort_order || 0),
+    };
+  }
+
+  /* The running total is derived from the periods themselves: the headline
+     number can never drift away from the semester data. */
+  function periodTotals(periods) {
+    var recorded = periods.filter(function (p) { return p.status !== 'upcoming'; });
+    var total = recorded.reduce(function (sum, p) { return sum + Number(p.amount || 0); }, 0);
+    var semesters = recorded.reduce(function (sum, p) {
+      return sum + Math.max(1, p.semesterEnd - p.semester + 1);
+    }, 0);
+
+    var today = new Date().toISOString().slice(0, 10);
+    var current = null;
+    recorded.forEach(function (p) {
+      if (p.startsOn && p.endsOn && today >= p.startsOn && today <= p.endsOn) current = p;
+    });
+    if (!current) {
+      var latest = recorded.slice().sort(function (a, b) {
+        return String(b.endsOn).localeCompare(String(a.endsOn));
+      })[0];
+      current = latest || null;
+    }
+
+    return {
+      totalRevenue: total,
+      currentPeriodRevenue: current ? Number(current.amount || 0) : 0,
+      currentPeriodLabel: current ? current.label : '',
+      recordedPeriods: semesters,
+      avgPeriodRevenue: semesters > 0 ? Math.round(total / semesters) : 0,
     };
   }
 
@@ -664,41 +749,50 @@
   }
 
   /* ---------------- PUBLIC METRICS (aggregate only) ---------------- */
+  function buildMetric(row, periods, milestones) {
+    var totals = periodTotals(periods);
+    var metric = row ? mapMetric(row) : { target: CFG.financialTarget, updatedAt: null };
+    metric.totalRevenue = totals.totalRevenue;
+    metric.currentPeriodRevenue = totals.currentPeriodRevenue;
+    metric.currentPeriodLabel = totals.currentPeriodLabel;
+    metric.recordedPeriods = totals.recordedPeriods;
+    metric.avgPeriodRevenue = totals.avgPeriodRevenue;
+    metric.connected = true;
+    metric.periods = periods;
+    metric.milestones = (milestones || []).map(function (x) {
+      return {
+        id: x.id,
+        title: x.title,
+        description: x.description || '',
+        achievedAt: x.achieved_at,
+        amount: x.amount != null ? Number(x.amount) : null,
+      };
+    });
+    return metric;
+  }
+
   function getPublicMetrics() {
     return ready().then(function (ok) {
       if (!ok) return Object.assign({}, SEED.finance, { connected: false });
       return Promise.all([
         sb.from('public_metrics').select('*').limit(1),
-        sb.from('public_revenue_monthly').select('*').order('month', { ascending: true }),
         sb.from('public_milestones').select('*').order('achieved_at', { ascending: true }),
       ])
         .then(function (r) {
-          var m = r[0], mo = r[1], mi = r[2];
+          var m = r[0], mi = r[1];
           if (m.error) throw m.error;
           var row = m.data && m.data[0];
-          var metric = row
-            ? mapMetric(row)
-            : {
-                totalRevenue: 0,
-                monthlyRevenue: 0,
-                totalOrders: 0,
-                avgOrderValue: 0,
-                target: CFG.financialTarget,
-              };
-          metric.connected = true;
-          metric.monthly = (mo.data || []).map(function (x) {
-            return { month: x.month, revenue: Number(x.revenue || 0), orders: Number(x.orders || 0) };
-          });
-          metric.milestones = (mi.data || []).map(function (x) {
-            return {
-              id: x.id,
-              title: x.title,
-              description: x.description || '',
-              achievedAt: x.achieved_at,
-              amount: x.amount != null ? Number(x.amount) : null,
-            };
-          });
-          return metric;
+          /* Migration 007 renames the snapshot columns. Their presence says
+             the semester model is live, so the period view can be read —
+             until then the seeded journey is the record, and no request is
+             made for a relation that does not exist yet. */
+          var live = !!(row && row.current_period_revenue != null);
+          if (!live) return buildMetric(row, REVENUE_PERIODS.slice(), mi.data);
+          return sb.from('public_revenue_periods').select('*').order('sort_order', { ascending: true })
+            .then(function (pe) {
+              var periods = pe.error || !pe.data ? REVENUE_PERIODS.slice() : pe.data.map(mapPeriod);
+              return buildMetric(row, periods, mi.data);
+            });
         })
         .catch(function (e) {
           console.warn('[archive] metrics fetch failed:', e.message);
@@ -867,6 +961,11 @@
         .on(
           'postgres_changes',
           { event: '*', schema: 'public', table: 'public_metrics' },
+          function () { emit('finance', null); }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'revenue_periods' },
           function () { emit('finance', null); }
         )
         .on(

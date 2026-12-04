@@ -331,8 +331,9 @@
               <div class="eyebrow" data-reveal><span class="eyebrow__index">04</span> The Money Archive</div>
               <h2 class="h-sec" data-reveal>Revenue, <em>Documented.</em></h2>
               <p class="h-sub" data-reveal>
-                A live record of freelance and business income. Only completed, paid orders count —
-                pending deposits and unpaid balances are excluded.
+                A semester-by-semester record of what I earned while studying — freelance work,
+                internship, school work and custom website development. Every period is added to the
+                running total automatically, so the total always matches the journey.
               </p>
             </div>
             <div class="pane__hint">business.js</div>
@@ -360,22 +361,22 @@
             <div class="metric">
               <div class="metric__label">A · Total Revenue</div>
               <div class="metric__value" id="mTotal">—</div>
-              <div class="metric__foot">all completed orders</div>
+              <div class="metric__foot" id="mTotalFoot">accumulated across the recorded semesters</div>
             </div>
             <div class="metric">
-              <div class="metric__label">B · Monthly Revenue</div>
-              <div class="metric__value" id="mMonthly">—</div>
-              <div class="metric__foot">current month</div>
+              <div class="metric__label">B · Current Semester</div>
+              <div class="metric__value" id="mCurrentPeriod">—</div>
+              <div class="metric__foot" id="mCurrentFoot">the semester the archive is in</div>
             </div>
             <div class="metric">
-              <div class="metric__label">C · Total Orders</div>
-              <div class="metric__value" id="mOrders">—</div>
-              <div class="metric__foot">completed &amp; paid</div>
+              <div class="metric__label">C · Semesters Recorded</div>
+              <div class="metric__value" id="mRecordedPeriods">—</div>
+              <div class="metric__foot" id="mRecordedFoot">of 8 semesters</div>
             </div>
             <div class="metric">
-              <div class="metric__label">D · Avg Order Value</div>
-              <div class="metric__value" id="mAov">—</div>
-              <div class="metric__foot">per completed order</div>
+              <div class="metric__label">D · Average per Semester</div>
+              <div class="metric__value" id="mAvgPeriod">—</div>
+              <div class="metric__foot" id="mAvgFoot">across the recorded semesters</div>
             </div>
           </div>
 
@@ -385,11 +386,11 @@
             <div class="chart-card__head">
               <div>
                 <div class="chart-card__title">F · Revenue Growth</div>
-                <div class="money__goal-label" style="margin-top:.3rem">Monthly realised revenue</div>
+                <div class="money__goal-label" style="margin-top:.3rem">Realised revenue per semester</div>
               </div>
               <div class="chart-card__filters">
-                <select class="select" id="yearFilter" aria-label="Filter by year"><option value="all">All years</option></select>
-                <select class="select" id="monthFilter" aria-label="Filter by month"><option value="all">All months</option></select>
+                <select class="select" id="yearFilter" aria-label="Filter by academic year"><option value="all">All years</option></select>
+                <select class="select" id="semesterFilter" aria-label="Filter by semester"><option value="all">All semesters</option></select>
               </div>
             </div>
             <div class="chart" id="revenueChart"></div>
